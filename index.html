@@ -546,7 +546,7 @@
                             <span class="pill">Storage &amp; DB</span>
                             <h3>Metadata &amp; Access URLs</h3>
                             <p>
-                                Persists file metadata in MySQL and returns
+                                Persists file metadata in PostgreSQL and returns
                                 structured records and access URLs through the
                                 <code>/public/v1/*</code> endpoints.
                             </p>
@@ -559,10 +559,9 @@
                 <div class="container">
                     <h2>Configuration (<code>config/app.php</code>)</h2>
                     <p class="section-lead">
-                        Server-side settings live in
-                        <code>config/app.php</code> and support environment
-                        variable overrides for containers, local Wampserver, or
-                        hosted deployments.
+                        Server-side settings are hardcoded in
+                        <code>config/app.php</code>. No <code>.env</code> file or
+                        environment variables are used; edit that file directly.
                     </p>
 
                     <div class="table-wrap">
@@ -570,14 +569,14 @@
                             <thead>
                                 <tr>
                                     <th>Config Key</th>
-                                    <th>Environment Variable</th>
+                                    <th>Set In</th>
                                     <th>Default / Behavior</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr>
                                     <td><code>api_secret_key</code></td>
-                                    <td><code>DOCKEEPER_API_SECRET</code></td>
+                                    <td><code>config/app.php</code></td>
                                     <td>
                                         <code
                                             >change-this-to-a-strong-secret-key</code
@@ -587,7 +586,7 @@
                                 </tr>
                                 <tr>
                                     <td><code>root_dir</code></td>
-                                    <td><code>DOCKEEPER_ROOT_DIR</code></td>
+                                    <td><code>config/app.php</code></td>
                                     <td>
                                         <code>&lt;project_root&gt;/files</code>
                                         (forward slashes normalized)
@@ -595,7 +594,7 @@
                                 </tr>
                                 <tr>
                                     <td><code>max_file_size</code></td>
-                                    <td>—</td>
+                                    <td><code>config/app.php</code></td>
                                     <td>
                                         <code>2097152</code> bytes (strict 2 MB
                                         limit)
@@ -603,7 +602,7 @@
                                 </tr>
                                 <tr>
                                     <td><code>allowed_types</code></td>
-                                    <td>—</td>
+                                    <td><code>config/app.php</code></td>
                                     <td>
                                         <code>jpg</code>, <code>jpeg</code>,
                                         <code>png</code>, <code>gif</code>,
@@ -617,25 +616,28 @@
                                 <tr>
                                     <td><code>database</code></td>
                                     <td>
-                                        <code>DOCKEEPER_DB_HOST</code>,
-                                        <code>PORT</code>, <code>NAME</code>,
-                                        <code>USER</code>, <code>PASS</code>
+                                        <code>connection</code>,
+                                        <code>host</code>, <code>port</code>,
+                                        <code>dbname</code>,
+                                        <code>username</code>,
+                                        <code>password</code>,
+                                        <code>sslmode</code>
                                     </td>
                                     <td>
-                                        <code>127.0.0.1</code
-                                        >:<code>3306</code>, DB
-                                        <code>dockeeper</code>, user
-                                        <code>root</code>, charset
-                                        <code>utf8mb4</code>
+                                        <code>pgsql</code> at
+                                        <code>127.0.0.1</code>:<code>5432</code>,
+                                        DB <code>dockeeper</code>, user
+                                        <code>postgres</code>, SSL mode
+                                        <code>prefer</code>
                                     </td>
                                 </tr>
                                 <tr>
                                     <td><code>support</code></td>
                                     <td>
-                                        <code>DOCKEEPER_SUPPORT_ENDPOINT</code>,
-                                        <code>FORM_SECRET</code>,
-                                        <code>EMAIL</code>,
-                                        <code>FROM_EMAIL</code>
+                                        <code>endpoint</code>,
+                                        <code>form_secret</code>,
+                                        <code>to_email</code>,
+                                        <code>from_email</code>
                                     </td>
                                     <td>
                                         Endpoint
@@ -650,30 +652,34 @@
                     </div>
 
                     <div class="code-box">
-  <button class="copy-btn" type="button" data-copy="# --- Security ---
-DOCKEEPER_API_SECRET=&quot;your-strong-secret-key&quot;
-
-# --- Root Config ---
-DOCKEEPER_ROOT_DIR=&quot;C:/wamp64/www/dockeeper/files&quot;
-
-# --- DB Config ---
-DOCKEEPER_DB_HOST=&quot;127.0.0.1&quot;
-DOCKEEPER_DB_PORT=&quot;3306&quot;
-DOCKEEPER_DB_NAME=&quot;dockeeper&quot;
-DOCKEEPER_DB_USER=&quot;root&quot;
-DOCKEEPER_DB_PASS=&quot;your-db-password&quot;">Copy</button>
-  <pre><code># --- Security ---
-DOCKEEPER_API_SECRET="your-strong-secret-key"
-
-# --- Root Config ---
-DOCKEEPER_ROOT_DIR="C:/wamp64/www/dockeeper/files"
-
-# --- DB Config ---
-DOCKEEPER_DB_HOST="127.0.0.1"
-DOCKEEPER_DB_PORT="3306"
-DOCKEEPER_DB_NAME="dockeeper"
-DOCKEEPER_DB_USER="root"
-DOCKEEPER_DB_PASS="your-db-password"
+  <button class="copy-btn" type="button" data-copy="// config/app.php (excerpt)
+return [
+    'api_secret_key' =&gt; 'your-strong-secret-key',
+    'root_dir' =&gt; 'C:/wamp64/www/dockeeper/files',
+    'database' =&gt; [
+        'connection' =&gt; 'pgsql',
+        'host' =&gt; '127.0.0.1',
+        'port' =&gt; 5432,
+        'dbname' =&gt; 'dockeeper',
+        'username' =&gt; 'postgres',
+        'password' =&gt; 'your-db-password',
+        'sslmode' =&gt; 'prefer',
+    ],
+];">Copy</button>
+  <pre><code>// config/app.php (excerpt)
+return [
+    'api_secret_key' =&gt; 'your-strong-secret-key',
+    'root_dir' =&gt; 'C:/wamp64/www/dockeeper/files',
+    'database' =&gt; [
+        'connection' =&gt; 'pgsql',
+        'host' =&gt; '127.0.0.1',
+        'port' =&gt; 5432,
+        'dbname' =&gt; 'dockeeper',
+        'username' =&gt; 'postgres',
+        'password' =&gt; 'your-db-password',
+        'sslmode' =&gt; 'prefer',
+    ],
+];
 </code></pre>
 </div>
                 </div>

@@ -18,7 +18,7 @@ use DocKeeper\Storage\LocalStorage;
 use DocKeeper\Storage\UploadedFile;
 use Throwable;
 
-/** POST /v1/store: validate, save to disk, then insert metadata into MySQL. */
+/** POST /v1/store: validate, save to disk, then insert metadata into PostgreSQL. */
 final class StoreController implements ControllerInterface
 {
     /**
@@ -65,7 +65,7 @@ final class StoreController implements ControllerInterface
         // 5. Write the binary to <root_dir>/<target_dir>.
         $fullPath = $this->storage->save($targetDir, $validated->tmpPath, $storedFilename);
 
-        // 6. Record metadata only; clean up the file if MySQL fails.
+        // 6. Record metadata only; clean up the file if PostgreSQL fails.
         $record = new StoredFileRecord(
             storedFilename: $storedFilename,
             originalFilename: $validated->originalName,
