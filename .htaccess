@@ -1,0 +1,18 @@
+# DocKeeper public root hardening.
+# The landing page, assets, send-email.php and public/ remain reachable.
+
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(?:config|src|database|logs|files|vendor)(?:/|$) - [F,L]
+</IfModule>
+
+<FilesMatch "^(?:composer\.json|API_DOCS\.md|README\.md|\.env)">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Deny from all
+  </IfModule>
+</FilesMatch>
