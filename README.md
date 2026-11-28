@@ -46,7 +46,7 @@ src/Support/                 Logger, signed download tokens, support form tokens
    | `DOCKEEPER_DB_USER` | `root` | Database user |
    | `DOCKEEPER_DB_PASS` | empty | Database password |
    | `DOCKEEPER_SUPPORT_FORM_SECRET` | empty | Signs support-form tokens |
-   | `DOCKEEPER_SUPPORT_ENDPOINT` | `/dockeeper/send-email.php` | Browser fetch target |
+   | `DOCKEEPER_SUPPORT_ENDPOINT` | `/dockeeper/public/send-email.php` | Browser fetch target |
    | `DOCKEEPER_SUPPORT_EMAIL` | `support@codexsphere.com` | Support inbox |
    | `DOCKEEPER_SUPPORT_FROM_EMAIL` | `no-reply@localhost` | Outbound `From` address |
 
