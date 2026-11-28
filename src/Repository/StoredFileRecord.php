@@ -20,7 +20,7 @@ final class StoredFileRecord
     ) {
     }
 
-    /** @param array<string, mixed> $row PDO row from MySQL. */
+    /** @param array<string, mixed> $row PDO row from PostgreSQL. */
     public static function fromRow(array $row): self
     {
         return new self(

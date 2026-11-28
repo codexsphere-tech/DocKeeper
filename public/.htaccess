@@ -1,10 +1,4 @@
-# Route API requests through the front controller when public/ is not the
-# document root (for example http://localhost/dockeeper-git/public/ping).
-<IfModule mod_rewrite.c>
-  RewriteEngine On
-
-  # Never rewrite real files (index.php, images) or directories.
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule ^ index.php [L,QSA]
-</IfModule>
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [QSA,L]

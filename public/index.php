@@ -60,7 +60,7 @@ try {
         }
 
         // 2. Wire up the layers. The PDO connection is lazy so auth failures never
-        //    touch MySQL (and return a clean 401 even if the DB is unavailable).
+        //    touch PostgreSQL (and return a clean 401 even if the DB is unavailable).
         $paths = new PathResolver($config->get('root_dir'));
         $storage = new LocalStorage($paths);
         $connectionFactory = static fn (): PDO => DatabaseConnection::fromConfig($config);

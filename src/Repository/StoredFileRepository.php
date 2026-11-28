@@ -6,14 +6,19 @@ namespace DocKeeper\Repository;
 
 use DocKeeper\Exception\RepositoryException;
 use PDO;
+use PDOStatement;
 use Throwable;
 
 /**
- * Only metadata is stored in MySQL; the binary stays on disk.
+ * Only metadata is stored in PostgreSQL; the binary stays on disk.
  * Every read is scoped by target_dir so records cannot leak across folders.
  */
 final class StoredFileRepository
 {
+    private const COLUMNS = 'id, stored_filename, original_filename, target_dir,
+        full_path, mime_type, extension, file_size,
+        to_char(created_at, \'YYYY-MM-DD HH24:MI:SS\') AS created_at';
+
     public function __construct(private readonly PDO $pdo)
     {
     }
@@ -25,11 +30,12 @@ final class StoredFileRepository
             'INSERT INTO stored_files
                 (stored_filename, original_filename, target_dir, full_path, mime_type, extension, file_size)
              VALUES
-                (:stored_filename, :original_filename, :target_dir, :full_path, :mime_type, :extension, :file_size)'
+                (:stored_filename, :original_filename, :target_dir, :full_path, :mime_type, :extension, :file_size)
+             RETURNING id'
         );
 
         try {
-            $statement->execute([
+            $this->bind($statement, [
                 ':stored_filename'   => $record->storedFilename,
                 ':original_filename' => $record->originalFilename,
                 ':target_dir'        => $record->targetDir,
@@ -38,8 +44,9 @@ final class StoredFileRepository
                 ':extension'         => $record->extension,
                 ':file_size'         => $record->fileSize,
             ]);
+            $statement->execute();
 
-            $id = (int) $this->pdo->lastInsertId();
+            $id = (int) $statement->fetchColumn();
             if ($id <= 0) {
                 throw new RepositoryException('Unable to insert file metadata.');
             }
@@ -57,9 +64,8 @@ final class StoredFileRepository
     public function findById(int $id): ?StoredFileRecord
     {
         return $this->fetchOne(
-            'SELECT id, stored_filename, original_filename, target_dir, full_path,
-                    mime_type, extension, file_size, created_at
-             FROM stored_files
+            'SELECT ' . self::COLUMNS . '
+              FROM stored_files
              WHERE id = :id
              LIMIT 1',
             [':id' => $id]
@@ -69,9 +75,8 @@ final class StoredFileRepository
     public function findByTargetDirAndId(string $targetDir, int $id): ?StoredFileRecord
     {
         return $this->fetchOne(
-            'SELECT id, stored_filename, original_filename, target_dir, full_path,
-                    mime_type, extension, file_size, created_at
-             FROM stored_files
+            'SELECT ' . self::COLUMNS . '
+              FROM stored_files
              WHERE target_dir = :target_dir AND id = :id
              LIMIT 1',
             [':target_dir' => $targetDir, ':id' => $id]
@@ -81,13 +86,31 @@ final class StoredFileRepository
     public function findByTargetDirAndFilename(string $targetDir, string $filename): ?StoredFileRecord
     {
         return $this->fetchOne(
-            'SELECT id, stored_filename, original_filename, target_dir, full_path,
-                    mime_type, extension, file_size, created_at
-             FROM stored_files
+            'SELECT ' . self::COLUMNS . '
+              FROM stored_files
              WHERE target_dir = :target_dir AND stored_filename = :stored_filename
              LIMIT 1',
             [':target_dir' => $targetDir, ':stored_filename' => $filename]
         );
+    }
+
+    /**
+     * Bind values with explicit PDO types so PostgreSQL does not have to guess.
+     *
+     * @param array<string, mixed> $params
+     */
+    private function bind(PDOStatement $statement, array $params): void
+    {
+        foreach ($params as $placeholder => $value) {
+            $type = match (true) {
+                is_bool($value) => PDO::PARAM_BOOL,
+                is_int($value)  => PDO::PARAM_INT,
+                $value === null => PDO::PARAM_NULL,
+                default         => PDO::PARAM_STR,
+            };
+
+            $statement->bindValue($placeholder, $value, $type);
+        }
     }
 
     /** @param array<string, mixed> $params */
@@ -95,7 +118,8 @@ final class StoredFileRepository
     {
         try {
             $statement = $this->pdo->prepare($sql);
-            $statement->execute($params);
+            $this->bind($statement, $params);
+            $statement->execute();
             $row = $statement->fetch();
 
             return $row === false ? null : StoredFileRecord::fromRow($row);

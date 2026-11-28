@@ -1,7 +1,7 @@
 # DocKeeper File Storage Microservice
 
-A small PHP 8.2+ / MySQL service that stores uploaded files on disk and their
-metadata in MySQL. Metadata endpoints require a shared `secret_key`; the
+A small PHP 8.2+ / PostgreSQL service that stores uploaded files on disk and their
+metadata in PostgreSQL. Metadata endpoints require a shared `secret_key`; the
 browser-facing file route uses a signed per-file `access_url` returned by
 `/v1/fetch`.
 
@@ -16,13 +16,13 @@ assets/js/landing.js         Nav, workflow tabs, privacy drawer, support form
 send-email.php               Support form JSON endpoint (mail())
 .htaccess                    Denies direct access to private dirs/files
 config/app.php               Server-side secret, storage root, limits, DB config
-database/schema.sql          MySQL table for file metadata
+database/schema.sql          PostgreSQL table, constraints and indexes
 public/index.php             API front controller (auth/token -> route -> controller)
-src/Config/                  Config + lazy PDO connection
+src/Config/                  Config + lazy PostgreSQL PDO connection
 src/Exception/               HTTP-aware custom exceptions
 src/Security/                Authenticator, path resolver, file validator
 src/Storage/                 Upload DTOs + filesystem access
-src/Repository/              MySQL metadata repository + record DTO
+src/Repository/              PostgreSQL metadata repository + record DTO
 src/Controller/              /v1/store, /v1/fetch, /v1/file and /ping handlers
 src/Http/                    Request, Response, FileResponse, Router, ErrorHandler
 src/Support/                 Logger, signed download tokens, support form tokens
@@ -30,28 +30,43 @@ src/Support/                 Logger, signed download tokens, support form tokens
 
 ## Setup
 
-1. Install PHP 8.2+ with `pdo_mysql`, `fileinfo`, and `json` extensions. Set
-   `upload_max_filesize=2M` and `post_max_size=8M` in `php.ini` so a full
-   2 MB upload is not rejected by PHP itself.
-2. Create the database: `mysql -u root -p < database/schema.sql`
-3. Set environment variables (or edit `config/app.php`):
+1. Install PHP 8.2+ with `pdo_pgsql`, `fileinfo`, and `json` extensions. On
+   Windows, enable `extension=pdo_pgsql` in `php.ini` and **restart Apache/WAMP**
+   afterwards; a running web server keeps the old extension list until it is
+   restarted, and uploads will fail with a PDO driver error (`500`) before then.
+   Set `upload_max_filesize=2M` and `post_max_size=8M` so a full 2 MB upload is
+   not rejected by PHP itself.
+2. Create the database and apply the schema:
 
-   | Variable | Default | Purpose |
-   | --- | --- | --- |
-   | `DOCKEEPER_API_SECRET` | `change-this-to-a-strong-secret-key` | Shared secret |
-   | `DOCKEEPER_ROOT_DIR` | `<project_root>/files` | Storage root (never client-controlled) |
-   | `DOCKEEPER_DB_HOST` | `127.0.0.1` | MySQL host |
-   | `DOCKEEPER_DB_PORT` | `3306` | MySQL port |
-   | `DOCKEEPER_DB_NAME` | `dockeeper` | Database name |
-   | `DOCKEEPER_DB_USER` | `root` | Database user |
-   | `DOCKEEPER_DB_PASS` | empty | Database password |
-   | `DOCKEEPER_SUPPORT_FORM_SECRET` | empty | Signs support-form tokens |
-   | `DOCKEEPER_SUPPORT_ENDPOINT` | `/dockeeper/public/send-email.php` | Browser fetch target |
-   | `DOCKEEPER_SUPPORT_EMAIL` | `support@codexsphere.com` | Support inbox |
-   | `DOCKEEPER_SUPPORT_FROM_EMAIL` | `no-reply@localhost` | Outbound `From` address |
+   ```bash
+   createdb -h 127.0.0.1 -p 5432 -U postgres -E UTF8 dockeeper
+   psql -h 127.0.0.1 -p 5432 -U postgres -d dockeeper -f database/schema.sql
+   ```
+
+3. Edit the hardcoded values in `config/app.php`. This file is the single
+   source of configuration: no `.env` file and no environment variables are
+   used.
+
+   | Config key | Purpose |
+   | --- | --- |
+   | `api_secret_key` | Shared `secret_key` and access-token signing secret |
+   | `root_dir` | Storage root; defaults to `<project_root>/files` |
+   | `max_file_size` | Strict 2 MB upload limit in bytes |
+   | `allowed_types` | Allowed extensions and their detected MIME types |
+   | `database.connection` | PDO driver; only `pgsql` is supported |
+   | `database.host` | PostgreSQL host |
+   | `database.port` | PostgreSQL port |
+   | `database.dbname` | Database name |
+   | `database.username` | Database user |
+   | `database.password` | Database password |
+   | `database.sslmode` | PostgreSQL SSL mode |
+   | `support.form_secret` | Signs support-form tokens |
+   | `support.endpoint` | Browser fetch target for the support form |
+   | `support.to_email` | Support inbox |
+   | `support.from_email` | Outbound `From` address |
 
    The default root is `files` inside this project, for example
-   `C:/wamp64/www/dockeeper/files`. `DOCKEEPER_ROOT_DIR` is only needed when you
+   `C:/wamp64/www/dockeeper/files`. Change `root_dir` in `config/app.php` if you
    intentionally want a different absolute storage folder.
 
 4. Start the server:
@@ -67,17 +82,17 @@ Visit `http://localhost/dockeeper/` for the DocKeeper landing page. It is plain
 CSS and vanilla JavaScript; the REST API remains at
 `http://localhost/dockeeper/public/index.php`.
 
-The support form posts JSON to `send-email.php`. Set
-`DOCKEEPER_SUPPORT_FORM_SECRET` so `index.php` can embed a short-lived derived
-token; the real secret is never sent to the browser. Without it, a
+The support form posts JSON to `send-email.php`. Set `support.form_secret` in
+`config/app.php` so `index.php` can embed a short-lived derived token; the real
+secret is never sent to the browser. Without it, a
 session-bound random token is used for local development. Email delivery uses
 PHP `mail()`, so configure SMTP/`sendmail` for real messages. Failed sends are
 logged to `logs/dockeeper.log` and return a JSON error without exposing mail
 server details.
 
 `.htaccess` denies direct HTTP access to `config/`, `src/`, `database/`,
-`logs/`, `files/`, `vendor/`, `composer.json`, `API_DOCS.md`, `README.md`, and
-`.env*` while leaving the landing page, assets, support endpoint, and `public/`
+`logs/`, `files/`, `vendor/`, `composer.json`, `API_DOCS.md`, and `README.md`
+while leaving the landing page, assets, support endpoint, and `public/`
 reachable.
 
 ## API
@@ -99,7 +114,7 @@ curl -i http://localhost:8000/ping
 ```
 
 Returns `200` with the plain-text body `pong`. This endpoint is unauthenticated
-and does not connect to MySQL.
+and does not connect to PostgreSQL.
 
 ### Store a file
 
@@ -202,3 +217,41 @@ Credential-like context keys (`secret_key`, passwords, tokens, `Authorization`,
 API keys, cookies, ...) are replaced with `[REDACTED]`. Request bodies, query
 strings, signed download tokens, file contents, and raw database driver
 messages are never logged.
+
+## Migrating existing MySQL data
+
+No code changes are needed in the controllers for data migration, but the
+metadata rows must be moved manually:
+
+1. Stop writes to the old service and make a MySQL backup.
+2. Export `stored_files` to CSV with columns in this order:
+   `id, stored_filename, original_filename, target_dir, full_path, mime_type,
+   extension, file_size, created_at`. Use `YYYY-MM-DD HH:MI:SS` for
+   `created_at`; the PostgreSQL column is `TIMESTAMP` (no timezone conversion).
+3. Apply `database/schema.sql` to the new PostgreSQL database, then import:
+
+   ```bash
+   psql -h 127.0.0.1 -U postgres -d dockeeper -c "\copy stored_files (id, stored_filename, original_filename, target_dir, full_path, mime_type, extension, file_size, created_at) FROM 'stored_files.csv' WITH (FORMAT csv, HEADER false)"
+   ```
+
+4. Advance the identity sequence after importing explicit ids:
+
+   ```sql
+   SELECT setval(
+       pg_get_serial_sequence('stored_files', 'id'),
+       GREATEST(COALESCE((SELECT MAX(id) FROM stored_files), 1), 1),
+       EXISTS (SELECT 1 FROM stored_files)
+   );
+   ```
+
+5. If the storage root changed, move the binaries and update `full_path` (and
+   `target_dir` where needed) so every path resolves inside the configured
+   `root_dir`. Old rows pointing outside the root will return a generic `500`
+   when fetched.
+6. Verify with `/v1/fetch` and `/v1/file` before re-enabling writes.
+
+The identity is `GENERATED BY DEFAULT AS IDENTITY`, so imported ids are kept.
+There are no MySQL-specific SQLSTATE checks in the PHP code; all database
+failures still resolve to the same generic `500` response. The prebuilt
+`dockeeper.zip` is not regenerated by this migration; rebuild it before
+redistributing.
