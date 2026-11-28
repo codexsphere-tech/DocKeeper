@@ -1,0 +1,211 @@
+[2026-11-28 16:35:12] INFO Request received {"method":"POST","path":"/v1/fetch"}
+[2026-11-28 16:35:12] INFO Request authenticated {"path":"/v1/fetch"}
+[2026-11-28 16:35:12] INFO Fetching file {"target_dir":"/test","lookup_type":"file_id","file_id":1}
+[2026-11-28 16:35:12] ERROR Exception occurred {"exception":"DocKeeper\\Exception\\StorageException","file":"PathResolver.php","line":110,"status":500}
+[2026-11-28 16:41:07] INFO Request received {"method":"POST","path":"/v1/fetch"}
+[2026-11-28 16:41:07] INFO Request authenticated {"path":"/v1/fetch"}
+[2026-11-28 16:41:07] INFO Fetching file {"target_dir":"/test","lookup_type":"file_id","file_id":1}
+[2026-11-28 16:41:07] INFO File fetched {"id":1,"target_dir":"/test","stored_filename":"20261128_161933_a404781fc08f.jpg","file_size":26651}
+[2026-11-28 16:41:32] INFO Request received {"method":"POST","path":"/v1/fetch"}
+[2026-11-28 16:41:32] INFO Request authenticated {"path":"/v1/fetch"}
+[2026-11-28 16:41:32] INFO Fetching file {"target_dir":"/test","lookup_type":"file_id","file_id":1}
+[2026-11-28 16:41:32] INFO File fetched {"id":1,"target_dir":"/test","stored_filename":"20261128_161933_a404781fc08f.jpg","file_size":26651}
+[2026-11-28 16:48:04] INFO Request received {"method":"POST","path":"/v1/fetch"}
+[2026-11-28 16:48:04] INFO Request authenticated {"path":"/v1/fetch"}
+[2026-11-28 16:48:04] INFO Fetching file {"target_dir":"/test","lookup_type":"file_id","file_id":1}
+[2026-11-28 16:48:04] INFO File fetched {"id":1,"target_dir":"/test","stored_filename":"20261128_161933_a404781fc08f.jpg","file_size":26651}
+[2026-11-28 16:48:19] INFO Request received {"method":"POST","path":"/v1/fetch"}
+[2026-11-28 16:48:19] INFO Request authenticated {"path":"/v1/fetch"}
+[2026-11-28 16:48:19] INFO Fetching file {"target_dir":"/test","lookup_type":"file_id","file_id":1}
+[2026-11-28 16:48:20] INFO File fetched {"id":1,"target_dir":"/test","stored_filename":"20261128_161933_a404781fc08f.jpg","file_size":26651}
+[2026-11-28 16:48:34] INFO Request received {"method":"POST","path":"/v1/fetch"}
+[2026-11-28 16:48:34] INFO Request authenticated {"path":"/v1/fetch"}
+[2026-11-28 16:48:34] INFO Fetching file {"target_dir":"/test","lookup_type":"file_id","file_id":1}
+[2026-11-28 16:48:34] INFO File fetched {"id":1,"target_dir":"/test","stored_filename":"20261128_161933_a404781fc08f.jpg","file_size":26651}
+[2026-11-28 16:48:41] INFO Request received {"method":"POST","path":"/v1/fetch"}
+[2026-11-28 16:48:41] INFO Request authenticated {"path":"/v1/fetch"}
+[2026-11-28 16:48:41] INFO Fetching file {"target_dir":"/test","lookup_type":"file_id","file_id":1}
+[2026-11-28 16:48:41] INFO File fetched {"id":1,"target_dir":"/test","stored_filename":"20261128_161933_a404781fc08f.jpg","file_size":26651}
+[2026-11-28 16:48:41] INFO Request received {"method":"GET","path":"/v1/file"}
+[2026-11-28 16:48:41] INFO Serving file {"id":1,"target_dir":"/test","stored_filename":"20261128_161933_a404781fc08f.jpg","bytes":26651,"download":false}
+[2026-11-28 16:48:47] INFO Request received {"method":"GET","path":"/v1/file"}
+[2026-11-28 16:48:47] INFO Serving file {"id":1,"target_dir":"/test","stored_filename":"20261128_161933_a404781fc08f.jpg","bytes":26651,"download":false}
+[2026-11-28 16:48:47] INFO Request received {"method":"GET","path":"/v1/file"}
+[2026-11-28 16:48:47] INFO Serving file {"id":1,"target_dir":"/test","stored_filename":"20261128_161933_a404781fc08f.jpg","bytes":26651,"download":false}
+[2026-11-28 16:48:47] INFO Request received {"method":"GET","path":"/v1/file"}
+[2026-11-28 16:48:47] WARN Request rejected {"status":401,"exception":"DocKeeper\\Exception\\UnauthorizedException","message":"Unauthorized: valid access token or secret_key required."}
+[2026-11-28 16:48:47] INFO Request received {"method":"GET","path":"/v1/file"}
+[2026-11-28 16:48:47] WARN Request rejected {"status":422,"exception":"DocKeeper\\Exception\\ValidationException","message":"Query parameter \"id\" must be a positive integer."}
+[2026-11-28 16:48:57] INFO Request received {"method":"GET","path":"/v1/file"}
+[2026-11-28 16:48:57] INFO Serving file {"id":1,"target_dir":"/test","stored_filename":"20261128_161933_a404781fc08f.jpg","bytes":26651,"download":true}
+[2026-11-28 16:50:34] INFO Request received {"method":"POST","path":"/v1/fetch"}
+[2026-11-28 16:50:34] INFO Request authenticated {"path":"/v1/fetch"}
+[2026-11-28 16:50:34] INFO Fetching file {"target_dir":"/test","lookup_type":"file_id","file_id":1}
+[2026-11-28 16:50:34] INFO File fetched {"id":1,"target_dir":"/test","stored_filename":"20261128_161933_a404781fc08f.jpg","file_size":26651}
+[2026-11-28 16:51:00] INFO Request received {"method":"GET","path":"/v1/file"}
+[2026-11-28 16:51:00] INFO Serving file {"id":1,"target_dir":"/test","stored_filename":"20261128_161933_a404781fc08f.jpg","bytes":26651,"download":false}
+[2026-11-28 16:52:12] INFO Request received {"method":"POST","path":"/v1/fetch"}
+[2026-11-28 16:52:12] INFO Request authenticated {"path":"/v1/fetch"}
+[2026-11-28 16:52:12] INFO Fetching file {"target_dir":"/test","lookup_type":"file_id","file_id":1}
+[2026-11-28 16:52:12] INFO File fetched {"id":1,"target_dir":"/test","stored_filename":"20261128_161933_a404781fc08f.jpg","file_size":26651}
+[2026-11-28 16:59:05] INFO Request received {"method":"POST","path":"/v1/store"}
+[2026-11-28 16:59:05] INFO Request authenticated {"path":"/v1/store"}
+[2026-11-28 16:59:05] INFO Storing file {"target_dir":"/request_dir","extension":"png","file_size":68}
+[2026-11-28 16:59:05] INFO File stored {"id":2,"target_dir":"/request_dir","stored_filename":"20261128_165905_6c502edfb151.png","file_size":68}
+[2026-11-28 16:59:10] INFO Request received {"method":"POST","path":"/v1/fetch"}
+[2026-11-28 16:59:10] INFO Request authenticated {"path":"/v1/fetch"}
+[2026-11-28 16:59:10] INFO Fetching file {"target_dir":"/request_dir","lookup_type":"file_id","file_id":2}
+[2026-11-28 16:59:10] INFO File fetched {"id":2,"target_dir":"/request_dir","stored_filename":"20261128_165905_6c502edfb151.png","file_size":68}
+[2026-11-28 16:59:10] INFO Request received {"method":"GET","path":"/v1/file"}
+[2026-11-28 16:59:10] INFO Serving file {"id":2,"target_dir":"/request_dir","stored_filename":"20261128_165905_6c502edfb151.png","bytes":68,"download":false}
+[2026-11-28 16:59:23] INFO Request received {"method":"POST","path":"/v1/fetch"}
+[2026-11-28 16:59:23] INFO Request authenticated {"path":"/v1/fetch"}
+[2026-11-28 16:59:23] INFO Fetching file {"target_dir":"/test","lookup_type":"file_id","file_id":1}
+[2026-11-28 16:59:23] ERROR Exception occurred {"exception":"DocKeeper\\Exception\\StorageException","file":"PathResolver.php","line":118,"status":500}
+[2026-11-28 17:00:37] INFO Request received {"method":"POST","path":"/v1/store"}
+[2026-11-28 17:00:37] INFO Request authenticated {"path":"/v1/store"}
+[2026-11-28 17:00:37] INFO Storing file {"target_dir":"/test","extension":"jpg","file_size":26651}
+[2026-11-28 17:00:37] INFO File stored {"id":3,"target_dir":"/test","stored_filename":"20261128_170037_1921fb7495f7.jpg","file_size":26651}
+[2026-11-28 17:00:58] INFO Request received {"method":"GET","path":"/ping"}
+[2026-11-28 17:00:58] INFO Ping handled
+[2026-11-28 17:01:07] INFO Request received {"method":"POST","path":"/v1/fetch"}
+[2026-11-28 17:01:07] INFO Request authenticated {"path":"/v1/fetch"}
+[2026-11-28 17:01:07] INFO Fetching file {"target_dir":"/test","lookup_type":"file_id","file_id":1}
+[2026-11-28 17:01:07] ERROR Exception occurred {"exception":"DocKeeper\\Exception\\StorageException","file":"PathResolver.php","line":118,"status":500}
+[2026-11-28 17:01:17] INFO Request received {"method":"POST","path":"/v1/fetch"}
+[2026-11-28 17:01:17] INFO Request authenticated {"path":"/v1/fetch"}
+[2026-11-28 17:01:17] INFO Fetching file {"target_dir":"/test","lookup_type":"file_id","file_id":2}
+[2026-11-28 17:01:17] WARN Request rejected {"status":422,"exception":"DocKeeper\\Exception\\ValidationException","message":"File record not found in database for the given target_dir."}
+[2026-11-28 17:02:59] INFO Request received {"method":"POST","path":"/v1/fetch"}
+[2026-11-28 17:02:59] INFO Request authenticated {"path":"/v1/fetch"}
+[2026-11-28 17:02:59] INFO Fetching file {"target_dir":"/test","lookup_type":"file_id","file_id":3}
+[2026-11-28 17:02:59] INFO File fetched {"id":3,"target_dir":"/test","stored_filename":"20261128_170037_1921fb7495f7.jpg","file_size":26651}
+[2026-11-28 17:03:09] INFO Request received {"method":"GET","path":"/v1/file"}
+[2026-11-28 17:03:09] INFO Serving file {"id":3,"target_dir":"/test","stored_filename":"20261128_170037_1921fb7495f7.jpg","bytes":26651,"download":false}
+[2026-11-28 17:41:17] INFO Request received {"method":"POST","path":"/v1/store"}
+[2026-11-28 17:41:17] INFO Request authenticated {"path":"/v1/store"}
+[2026-11-28 17:41:17] WARN Request rejected {"status":422,"exception":"DocKeeper\\Exception\\ValidationException","message":"Unsupported file type. Allowed: image, pdf, docx, pptx, word (doc), txt, zip."}
+[2026-11-28 17:41:46] INFO Request received {"method":"POST","path":"/v1/store"}
+[2026-11-28 17:41:46] INFO Request authenticated {"path":"/v1/store"}
+[2026-11-28 17:41:46] INFO Storing file {"target_dir":"/test","extension":"pdf","file_size":214182}
+[2026-11-28 17:41:46] INFO File stored {"id":4,"target_dir":"/test","stored_filename":"20261128_174146_d9c57e6b0967.pdf","file_size":214182}
+[2026-11-28 17:42:11] INFO Request received {"method":"POST","path":"/v1/fetch"}
+[2026-11-28 17:42:11] INFO Request authenticated {"path":"/v1/fetch"}
+[2026-11-28 17:42:11] INFO Fetching file {"target_dir":"/test","lookup_type":"file_id","file_id":4}
+[2026-11-28 17:42:11] INFO File fetched {"id":4,"target_dir":"/test","stored_filename":"20261128_174146_d9c57e6b0967.pdf","file_size":214182}
+[2026-11-28 17:42:21] INFO Request received {"method":"POST","path":"/v1/fetch"}
+[2026-11-28 17:42:21] INFO Request authenticated {"path":"/v1/fetch"}
+[2026-11-28 17:42:21] INFO Fetching file {"target_dir":"/test","lookup_type":"file_id","file_id":3}
+[2026-11-28 17:42:21] INFO File fetched {"id":3,"target_dir":"/test","stored_filename":"20261128_170037_1921fb7495f7.jpg","file_size":26651}
+[2026-11-28 17:42:25] INFO Request received {"method":"POST","path":"/v1/fetch"}
+[2026-11-28 17:42:25] INFO Request authenticated {"path":"/v1/fetch"}
+[2026-11-28 17:42:25] INFO Fetching file {"target_dir":"/test","lookup_type":"file_id","file_id":4}
+[2026-11-28 17:42:25] INFO File fetched {"id":4,"target_dir":"/test","stored_filename":"20261128_174146_d9c57e6b0967.pdf","file_size":214182}
+[2026-11-28 17:50:04] INFO Request received {"method":"GET","path":"/v1/file"}
+[2026-11-28 17:50:04] INFO Serving file {"id":3,"target_dir":"/test","stored_filename":"20261128_170037_1921fb7495f7.jpg","bytes":26651,"download":false}
+[2026-11-28 17:50:06] INFO Request received {"method":"GET","path":"/v1/file"}
+[2026-11-28 17:50:06] INFO Serving file {"id":3,"target_dir":"/test","stored_filename":"20261128_170037_1921fb7495f7.jpg","bytes":26651,"download":false}
+[2026-11-28 17:50:07] INFO Request received {"method":"GET","path":"/v1/file"}
+[2026-11-28 17:50:07] INFO Serving file {"id":3,"target_dir":"/test","stored_filename":"20261128_170037_1921fb7495f7.jpg","bytes":26651,"download":false}
+[2026-11-28 17:50:19] INFO Request received {"method":"GET","path":"/v1/file"}
+[2026-11-28 17:50:20] INFO Serving file {"id":3,"target_dir":"/test","stored_filename":"20261128_170037_1921fb7495f7.jpg","bytes":26651,"download":false}
+[2026-11-28 17:50:21] INFO Request received {"method":"GET","path":"/v1/file"}
+[2026-11-28 17:50:21] INFO Serving file {"id":3,"target_dir":"/test","stored_filename":"20261128_170037_1921fb7495f7.jpg","bytes":26651,"download":false}
+[2026-11-28 17:50:21] INFO Request received {"method":"GET","path":"/v1/file"}
+[2026-11-28 17:50:22] INFO Serving file {"id":3,"target_dir":"/test","stored_filename":"20261128_170037_1921fb7495f7.jpg","bytes":26651,"download":false}
+[2026-11-28 17:57:44] INFO Request received {"method":"GET","path":"/v1/file"}
+[2026-11-28 17:57:44] INFO Serving file {"id":3,"target_dir":"/test","stored_filename":"20261128_170037_1921fb7495f7.jpg","bytes":26651,"download":false}
+[2026-11-28 17:57:47] INFO Request received {"method":"GET","path":"/"}
+[2026-11-28 17:57:47] WARN Request rejected {"status":401,"exception":"DocKeeper\\Exception\\UnauthorizedException","message":"Unauthorized: secret_key is required."}
+[2026-11-28 18:20:52] WARN Support form token rejected {"reason":"invalid_or_expired"}
+[2026-11-28 18:20:52] WARN Support form validation failed {"reason":"invalid_fields"}
+[2026-11-28 18:22:34] INFO Request received {"method":"GET","path":"/index.php/ping"}
+[2026-11-28 18:22:34] WARN Request rejected {"status":401,"exception":"DocKeeper\\Exception\\UnauthorizedException","message":"Unauthorized: secret_key is required."}
+[2026-11-28 18:23:04] INFO Request received {"method":"GET","path":"/ping"}
+[2026-11-28 18:23:04] INFO Ping handled
+[2026-11-28 18:23:17] INFO Request received {"method":"GET","path":"/ping"}
+[2026-11-28 18:23:17] INFO Ping handled
+[2026-11-28 18:23:48] INFO Request received {"method":"POST","path":"/v1/fetch"}
+[2026-11-28 18:23:48] WARN Request rejected {"status":401,"exception":"DocKeeper\\Exception\\UnauthorizedException","message":"Unauthorized: secret_key is required."}
+[2026-11-28 18:23:53] INFO Request received {"method":"POST","path":"/v1/fetch"}
+[2026-11-28 18:23:53] WARN Request rejected {"status":401,"exception":"DocKeeper\\Exception\\UnauthorizedException","message":"Unauthorized: secret_key is required."}
+[2026-11-28 18:24:04] INFO Request received {"method":"POST","path":"/v1/fetch"}
+[2026-11-28 18:24:04] INFO Request authenticated {"path":"/v1/fetch"}
+[2026-11-28 18:24:04] WARN Request rejected {"status":422,"exception":"DocKeeper\\Exception\\ValidationException","message":"Field \"target_dir\" is required."}
+[2026-11-28 18:24:10] INFO Request received {"method":"POST","path":"/v1/fetch"}
+[2026-11-28 18:24:10] INFO Request authenticated {"path":"/v1/fetch"}
+[2026-11-28 18:24:10] WARN Request rejected {"status":422,"exception":"DocKeeper\\Exception\\ValidationException","message":"Provide either file_id or filename."}
+[2026-11-28 18:24:20] INFO Request received {"method":"POST","path":"/v1/fetch"}
+[2026-11-28 18:24:20] INFO Request authenticated {"path":"/v1/fetch"}
+[2026-11-28 18:24:20] INFO Fetching file {"target_dir":"/test","lookup_type":"file_id","file_id":3}
+[2026-11-28 18:24:20] INFO File fetched {"id":3,"target_dir":"/test","stored_filename":"20261128_170037_1921fb7495f7.jpg","file_size":26651}
+[2026-11-28 18:24:28] INFO Request received {"method":"GET","path":"/v1/file"}
+[2026-11-28 18:24:28] INFO Serving file {"id":3,"target_dir":"/test","stored_filename":"20261128_170037_1921fb7495f7.jpg","bytes":26651,"download":false}
+[2026-11-28 18:25:27] WARN Support form validation failed {"reason":"invalid_fields"}
+[2026-11-28 18:31:57] WARN Support form validation failed {"reason":"invalid_fields"}
+[2026-11-28 19:02:56] INFO Request received {"method":"POST","path":"/v1/fetch"}
+[2026-11-28 19:02:56] INFO Request authenticated {"path":"/v1/fetch"}
+[2026-11-28 19:02:56] INFO Fetching file {"target_dir":"/test","lookup_type":"file_id","file_id":4}
+[2026-11-28 19:02:56] INFO File fetched {"id":4,"target_dir":"/test","stored_filename":"20261128_174146_d9c57e6b0967.pdf","file_size":214182}
+[2026-11-28 19:03:00] INFO Request received {"method":"POST","path":"/v1/fetch"}
+[2026-11-28 19:03:00] INFO Request authenticated {"path":"/v1/fetch"}
+[2026-11-28 19:03:00] INFO Fetching file {"target_dir":"/test","lookup_type":"file_id","file_id":4}
+[2026-11-28 19:03:00] INFO File fetched {"id":4,"target_dir":"/test","stored_filename":"20261128_174146_d9c57e6b0967.pdf","file_size":214182}
+[2026-11-28 19:03:16] INFO Request received {"method":"GET","path":"/v1/file"}
+[2026-11-28 19:03:16] ERROR Exception occurred {"exception":"DocKeeper\\Exception\\StorageException","file":"PathResolver.php","line":118,"status":500}
+[2026-11-28 19:03:32] INFO Request received {"method":"GET","path":"/v1/file"}
+[2026-11-28 19:03:32] INFO Serving file {"id":4,"target_dir":"/test","stored_filename":"20261128_174146_d9c57e6b0967.pdf","bytes":214182,"download":false}
+[2026-11-28 19:03:59] INFO Request received {"method":"POST","path":"/v1/fetch"}
+[2026-11-28 19:03:59] INFO Request authenticated {"path":"/v1/fetch"}
+[2026-11-28 19:03:59] INFO Fetching file {"target_dir":"/test","lookup_type":"file_id","file_id":3}
+[2026-11-28 19:03:59] INFO File fetched {"id":3,"target_dir":"/test","stored_filename":"20261128_170037_1921fb7495f7.jpg","file_size":26651}
+[2026-11-28 19:04:13] INFO Request received {"method":"GET","path":"/v1/file"}
+[2026-11-28 19:04:13] INFO Serving file {"id":3,"target_dir":"/test","stored_filename":"20261128_170037_1921fb7495f7.jpg","bytes":26651,"download":false}
+[2026-11-28 19:04:17] INFO Request received {"method":"GET","path":"/v1/file"}
+[2026-11-28 19:04:17] INFO Serving file {"id":3,"target_dir":"/test","stored_filename":"20261128_170037_1921fb7495f7.jpg","bytes":26651,"download":false}
+[2026-11-28 19:42:06] INFO Request received {"method":"GET","path":"/dockepper-round.png"}
+[2026-11-28 19:42:06] WARN Request rejected {"status":401,"exception":"DocKeeper\\Exception\\UnauthorizedException","message":"Unauthorized: secret_key is required."}
+[2026-11-28 19:42:07] INFO Request received {"method":"GET","path":"/dockepper-round.png"}
+[2026-11-28 19:42:07] WARN Request rejected {"status":401,"exception":"DocKeeper\\Exception\\UnauthorizedException","message":"Unauthorized: secret_key is required."}
+[2026-11-28 19:42:12] INFO Request received {"method":"GET","path":"/dockepper-round.png"}
+[2026-11-28 19:42:12] WARN Request rejected {"status":401,"exception":"DocKeeper\\Exception\\UnauthorizedException","message":"Unauthorized: secret_key is required."}
+[2026-11-28 19:42:43] INFO Request received {"method":"GET","path":"/dockepper-round.png"}
+[2026-11-28 19:42:43] WARN Request rejected {"status":401,"exception":"DocKeeper\\Exception\\UnauthorizedException","message":"Unauthorized: secret_key is required."}
+[2026-11-28 19:46:00] INFO Request received {"method":"GET","path":"/dockepper-round.png"}
+[2026-11-28 19:46:00] WARN Request rejected {"status":401,"exception":"DocKeeper\\Exception\\UnauthorizedException","message":"Unauthorized: secret_key is required."}
+[2026-11-28 19:46:01] INFO Request received {"method":"GET","path":"/dockepper-round.png"}
+[2026-11-28 19:46:01] WARN Request rejected {"status":401,"exception":"DocKeeper\\Exception\\UnauthorizedException","message":"Unauthorized: secret_key is required."}
+[2026-11-28 19:48:06] INFO Request received {"method":"GET","path":"/dockepper-round.png"}
+[2026-11-28 19:48:06] WARN Request rejected {"status":401,"exception":"DocKeeper\\Exception\\UnauthorizedException","message":"Unauthorized: secret_key is required."}
+[2026-11-28 19:48:06] INFO Request received {"method":"GET","path":"/dockepper-round.png"}
+[2026-11-28 19:48:06] WARN Request rejected {"status":401,"exception":"DocKeeper\\Exception\\UnauthorizedException","message":"Unauthorized: secret_key is required."}
+[2026-11-28 19:48:21] INFO Request received {"method":"GET","path":"/dockepper-round.png"}
+[2026-11-28 19:48:21] WARN Request rejected {"status":401,"exception":"DocKeeper\\Exception\\UnauthorizedException","message":"Unauthorized: secret_key is required."}
+[2026-11-28 19:48:21] INFO Request received {"method":"GET","path":"/dockepper-round.png"}
+[2026-11-28 19:48:21] WARN Request rejected {"status":401,"exception":"DocKeeper\\Exception\\UnauthorizedException","message":"Unauthorized: secret_key is required."}
+[2026-11-28 19:50:28] INFO Request received {"method":"GET","path":"/dockepper-round.png"}
+[2026-11-28 19:50:28] WARN Request rejected {"status":401,"exception":"DocKeeper\\Exception\\UnauthorizedException","message":"Unauthorized: secret_key is required."}
+[2026-11-28 19:50:28] INFO Request received {"method":"GET","path":"/dockepper-round.png"}
+[2026-11-28 19:50:28] WARN Request rejected {"status":401,"exception":"DocKeeper\\Exception\\UnauthorizedException","message":"Unauthorized: secret_key is required."}
+[2026-11-28 19:51:26] INFO Request received {"method":"GET","path":"/dockepper-round.png"}
+[2026-11-28 19:51:26] WARN Request rejected {"status":401,"exception":"DocKeeper\\Exception\\UnauthorizedException","message":"Unauthorized: secret_key is required."}
+[2026-11-28 19:51:26] INFO Request received {"method":"GET","path":"/dockepper-round.png"}
+[2026-11-28 19:51:26] WARN Request rejected {"status":401,"exception":"DocKeeper\\Exception\\UnauthorizedException","message":"Unauthorized: secret_key is required."}
+[2026-11-28 19:51:35] INFO Request received {"method":"GET","path":"/dockepper-round.png"}
+[2026-11-28 19:51:35] WARN Request rejected {"status":401,"exception":"DocKeeper\\Exception\\UnauthorizedException","message":"Unauthorized: secret_key is required."}
+[2026-11-28 19:51:35] INFO Request received {"method":"GET","path":"/dockepper-round.png"}
+[2026-11-28 19:51:35] WARN Request rejected {"status":401,"exception":"DocKeeper\\Exception\\UnauthorizedException","message":"Unauthorized: secret_key is required."}
+[2026-11-28 19:53:27] INFO Request received {"method":"GET","path":"/dockepper-round.png"}
+[2026-11-28 19:53:27] WARN Request rejected {"status":401,"exception":"DocKeeper\\Exception\\UnauthorizedException","message":"Unauthorized: secret_key is required."}
+[2026-11-28 19:53:27] INFO Request received {"method":"GET","path":"/dockepper-round.png"}
+[2026-11-28 19:53:27] WARN Request rejected {"status":401,"exception":"DocKeeper\\Exception\\UnauthorizedException","message":"Unauthorized: secret_key is required."}
+[2026-11-28 19:54:09] INFO Request received {"method":"GET","path":"/dockepper-round.png"}
+[2026-11-28 19:54:09] WARN Request rejected {"status":401,"exception":"DocKeeper\\Exception\\UnauthorizedException","message":"Unauthorized: secret_key is required."}
+[2026-11-28 19:55:34] INFO Request received {"method":"POST","path":"/v1/fetch"}
+[2026-11-28 19:55:34] INFO Request authenticated {"path":"/v1/fetch"}
+[2026-11-28 19:55:34] INFO Fetching file {"target_dir":"/test","lookup_type":"file_id","file_id":3}
+[2026-11-28 19:55:34] INFO File fetched {"id":3,"target_dir":"/test","stored_filename":"20261128_170037_1921fb7495f7.jpg","file_size":26651}
+[2026-11-28 19:55:35] INFO Request received {"method":"POST","path":"/v1/fetch"}
+[2026-11-28 19:55:35] INFO Request authenticated {"path":"/v1/fetch"}
+[2026-11-28 19:55:35] INFO Fetching file {"target_dir":"/test","lookup_type":"file_id","file_id":3}
+[2026-11-28 19:55:35] INFO File fetched {"id":3,"target_dir":"/test","stored_filename":"20261128_170037_1921fb7495f7.jpg","file_size":26651}

@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>DocKeeper — Self-Hosting & Deployment Guide</title>
+        <link rel="icon" type="image/png" href="public/dockeeper-round.png" />
+        <style>
+            :root {
+                --bg-page: #fffaf7;
+                --bg-hero: #fff1ea;
+                --bg-surface: #ffffff;
+                --bg-subtle: #fff6f1;
+                --bg-code: #1f1916;
+                --text-primary: #1c1613;
+                --text-secondary: #574b45;
+                --text-muted: #7c6d65;
+                --text-code: #f9f2ee;
+                --accent: #ea580c;
+                --accent-hover: #c2410c;
+                --accent-soft: #ffedd5;
+                --success: #15803d;
+                --success-soft: #dcfce7;
+                --border: #f1dfd5;
+                --shadow-sm: 0 2px 10px rgba(28, 22, 19, 0.05);
+                --radius-sm: 8px;
+                --radius-md: 14px;
+                --max-width: 1020px;
+            }
+
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+                scrollbar-width: thin;
+                scrollbar-color: #f4bea2 var(--bg-hero);
+            }
+
+            ::-webkit-scrollbar {
+                width: 9px;
+                height: 9px;
+            }
+
+            ::-webkit-scrollbar-track {
+                background: var(--bg-hero);
+            }
+
+            ::-webkit-scrollbar-thumb {
+                background: #f4bea2;
+                border-radius: 999px;
+                border: 2px solid var(--bg-hero);
+            }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: var(--accent);
+            }
+
+            html {
+                scroll-behavior: smooth;
+            }
+
+            body {
+                font-family:
+                    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                    Oxygen, Ubuntu, Cantarell, sans-serif;
+                background: var(--bg-page);
+                color: var(--text-primary);
+                line-height: 1.6;
+                font-size: 16px;
+            }
+
+            a {
+                color: var(--accent);
+                text-decoration: none;
+            }
+
+            a:hover {
+                color: var(--accent-hover);
+                text-decoration: underline;
+            }
+
+            code {
+                font-family:
+                    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+                    monospace;
+                font-size: 0.88em;
+                background: var(--bg-subtle);
+                padding: 1px 5px;
+                border-radius: 4px;
+                color: var(--accent-hover);
+            }
+
+            .container {
+                width: 100%;
+                max-width: var(--max-width);
+                margin: 0 auto;
+                padding: 0 20px;
+            }
+
+            /* Header */
+            header {
+                position: sticky;
+                top: 0;
+                z-index: 20;
+                background: rgba(255, 250, 247, 0.92);
+                backdrop-filter: blur(8px);
+                border-bottom: 1px solid var(--border);
+            }
+
+            .nav-inner {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                height: 64px;
+                gap: 16px;
+            }
+
+            .brand {
+                display: inline-flex;
+                align-items: center;
+                gap: 10px;
+                font-weight: 700;
+                font-size: 1.1rem;
+                color: var(--text-primary);
+            }
+
+            .brand:hover {
+                text-decoration: none;
+            }
+
+            .brand img {
+                width: 34px;
+                height: 34px;
+                border-radius: 50%;
+                object-fit: cover;
+                border: 1px solid var(--border);
+            }
+
+            .nav-links {
+                display: flex;
+                align-items: center;
+                gap: 20px;
+                font-size: 0.94rem;
+                font-weight: 500;
+            }
+
+            .nav-links a {
+                color: var(--text-secondary);
+            }
+
+            .nav-links a:hover {
+                color: var(--accent);
+                text-decoration: none;
+            }
+
+            /* Hero */
+            .hero {
+                background: linear-gradient(
+                    180deg,
+                    var(--bg-hero) 0%,
+                    var(--bg-page) 100%
+                );
+                padding: 56px 0 40px;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                background: var(--success-soft);
+                color: var(--success);
+                font-size: 0.82rem;
+                font-weight: 600;
+                padding: 5px 12px;
+                border-radius: 999px;
+                margin-bottom: 16px;
+            }
+
+            h1 {
+                font-size: clamp(1.9rem, 4vw, 2.75rem);
+                line-height: 1.2;
+                letter-spacing: -0.02em;
+                margin-bottom: 14px;
+            }
+
+            .hero p {
+                max-width: 720px;
+                color: var(--text-secondary);
+                font-size: 1.05rem;
+                margin-bottom: 24px;
+            }
+
+            .hero-actions {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+
+            .btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                padding: 10px 18px;
+                border-radius: var(--radius-sm);
+                font-weight: 600;
+                font-size: 0.95rem;
+                border: 1px solid transparent;
+                cursor: pointer;
+                transition:
+                    background-color 0.15s ease,
+                    border-color 0.15s ease;
+            }
+
+            .btn-primary {
+                background: var(--accent);
+                color: #ffffff;
+            }
+
+            .btn-primary:hover {
+                background: var(--accent-hover);
+                color: #ffffff;
+                text-decoration: none;
+            }
+
+            .btn-secondary {
+                background: var(--bg-surface);
+                color: var(--text-primary);
+                border-color: var(--border);
+            }
+
+            .btn-secondary:hover {
+                background: var(--bg-subtle);
+                text-decoration: none;
+            }
+
+            /* Sections */
+            section {
+                padding: 48px 0;
+                border-bottom: 1px solid var(--border);
+            }
+
+            section:last-of-type {
+                border-bottom: none;
+            }
+
+            h2 {
+                font-size: 1.5rem;
+                letter-spacing: -0.015em;
+                margin-bottom: 8px;
+            }
+
+            .section-lead {
+                color: var(--text-secondary);
+                margin-bottom: 24px;
+                max-width: 740px;
+            }
+
+            /* Grids & Cards */
+            .grid-2 {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 16px;
+            }
+
+            .grid-3 {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 16px;
+            }
+
+            .card {
+                background: var(--bg-surface);
+                border: 1px solid var(--border);
+                border-radius: var(--radius-md);
+                padding: 20px;
+                box-shadow: var(--shadow-sm);
+            }
+
+            .card h3 {
+                font-size: 1.05rem;
+                margin-bottom: 8px;
+            }
+
+            .card p {
+                color: var(--text-secondary);
+                font-size: 0.94rem;
+            }
+
+            .pill {
+                display: inline-block;
+                font-size: 0.75rem;
+                font-weight: 700;
+                padding: 3px 9px;
+                border-radius: 6px;
+                background: var(--accent-soft);
+                color: var(--accent-hover);
+                margin-bottom: 10px;
+            }
+
+            .pill-green {
+                background: var(--success-soft);
+                color: var(--success);
+            }
+
+            /* Config Table */
+            .table-wrap {
+                background: var(--bg-surface);
+                border: 1px solid var(--border);
+                border-radius: var(--radius-md);
+                overflow-x: auto;
+                box-shadow: var(--shadow-sm);
+                margin-bottom: 18px;
+            }
+
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 0.9rem;
+            }
+
+            th,
+            td {
+                text-align: left;
+                padding: 12px 14px;
+                border-bottom: 1px solid var(--border);
+                vertical-align: top;
+            }
+
+            th {
+                background: var(--bg-subtle);
+                font-weight: 700;
+                color: var(--text-primary);
+                white-space: nowrap;
+            }
+
+            tr:last-child td {
+                border-bottom: none;
+            }
+
+            /* Code Blocks */
+            .code-box {
+                position: relative;
+                background: var(--bg-code);
+                color: var(--text-code);
+                border-radius: var(--radius-sm);
+                padding: 14px 16px;
+                margin-top: 10px;
+                overflow-x: auto;
+                font-family:
+                    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+                    monospace;
+                font-size: 0.85rem;
+                line-height: 1.5;
+            }
+
+            .code-box code {
+                background: transparent;
+                color: inherit;
+                padding: 0;
+                font-size: inherit;
+            }
+
+            .copy-btn {
+                position: absolute;
+                top: 8px;
+                right: 8px;
+                background: rgba(255, 255, 255, 0.12);
+                color: #ffffff;
+                border: 1px solid rgba(255, 255, 255, 0.2);
+                border-radius: 6px;
+                padding: 4px 10px;
+                font-size: 0.75rem;
+                cursor: pointer;
+            }
+
+            .copy-btn:hover {
+                background: var(--accent);
+                border-color: var(--accent);
+            }
+
+            /* API Cards */
+            .api-card {
+                background: var(--bg-surface);
+                border: 1px solid var(--border);
+                border-radius: var(--radius-md);
+                padding: 20px;
+                margin-bottom: 16px;
+                box-shadow: var(--shadow-sm);
+            }
+
+            .api-top {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 10px;
+                margin-bottom: 8px;
+            }
+
+            .method {
+                font-family:
+                    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+                    monospace;
+                font-size: 0.8rem;
+                font-weight: 700;
+                padding: 3px 8px;
+                border-radius: 6px;
+                background: var(--accent-soft);
+                color: var(--accent-hover);
+            }
+
+            .method.get {
+                background: var(--success-soft);
+                color: var(--success);
+            }
+
+            .endpoint-path {
+                font-family:
+                    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+                    monospace;
+                font-weight: 600;
+                font-size: 0.95rem;
+                word-break: break-all;
+            }
+
+            .api-desc {
+                color: var(--text-secondary);
+                font-size: 0.95rem;
+                margin-bottom: 10px;
+            }
+
+            /* Footer */
+            footer {
+                background: var(--bg-hero);
+                border-top: 1px solid var(--border);
+                padding: 32px 0;
+                font-size: 0.92rem;
+                color: var(--text-secondary);
+            }
+
+            .footer-inner {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+            }
+
+            /* Responsive */
+            @media (max-width: 860px) {
+                .grid-3 {
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                }
+            }
+
+            @media (max-width: 640px) {
+                .nav-links {
+                    gap: 12px;
+                    font-size: 0.85rem;
+                }
+
+                .grid-2,
+                .grid-3 {
+                    grid-template-columns: 1fr;
+                }
+
+                .hero {
+                    padding: 40px 0 32px;
+                }
+
+                section {
+                    padding: 36px 0;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <header>
+            <div class="container nav-inner">
+                <a href="#top" class="brand">
+                    <img
+                        src="public/dockeeper-round.png"
+                        alt="DocKeeper Logo"
+                    />
+                    <span>DocKeeper</span>
+                </a>
+                <nav class="nav-links" aria-label="Primary Navigation">
+                    <a href="#features">Features</a>
+                    <a href="#config">Configuration</a>
+                    <a href="#apis">APIs</a>
+                </nav>
+            </div>
+        </header>
+
+        <main id="top">
+            <section class="hero">
+                <div class="container">
+                    <div class="badge">Open Source · PHP 8+ · Self-Hosted</div>
+                    <h1>Deploy DocKeeper on Your Own Server</h1>
+                    <p>
+                        DocKeeper is a lightweight open-source PHP 8+ file
+                        storage system with safe directory resolution, metadata
+                        tracking, and controlled file retrieval—built for local
+                        WAMP/LAMP setups and shared hosting.
+                    </p>
+                    <div class="hero-actions">
+                        <a href="#config" class="btn btn-primary"
+                            >Configuration Guide</a
+                        >
+                        <a href="#apis" class="btn btn-secondary"
+                            >API Endpoints</a
+                        >
+                    </div>
+                </div>
+            </section>
+
+            <section id="features">
+                <div class="container">
+                    <h2>Core Features</h2>
+                    <p class="section-lead">
+                        Clean, self-hosted file management without heavy
+                        frameworks or external cloud dependencies.
+                    </p>
+                    <div class="grid-3">
+                        <div class="card">
+                            <span class="pill pill-green">Security</span>
+                            <h3>Path Traversal &amp; Key Auth</h3>
+                            <p>
+                                Validates <code>secret_key</code> on API
+                                requests and resolves
+                                <code>target_dir</code> safely inside
+                                <code>root_dir</code> so files cannot escape the
+                                project storage directory.
+                            </p>
+                        </div>
+                        <div class="card">
+                            <span class="pill">Validation</span>
+                            <h3>2 MB Limit &amp; MIME Checks</h3>
+                            <p>
+                                Enforces a strict 2 MB (<code>2097152</code>
+                                bytes) limit and requires both file extension
+                                and detected MIME type to match allowed formats.
+                            </p>
+                        </div>
+                        <div class="card">
+                            <span class="pill">Storage &amp; DB</span>
+                            <h3>Metadata &amp; Access URLs</h3>
+                            <p>
+                                Persists file metadata in MySQL and returns
+                                structured records and access URLs through the
+                                <code>/public/v1/*</code> endpoints.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="config">
+                <div class="container">
+                    <h2>Configuration (<code>config/app.php</code>)</h2>
+                    <p class="section-lead">
+                        Server-side settings live in
+                        <code>config/app.php</code> and support environment
+                        variable overrides for containers, local Wampserver, or
+                        hosted deployments.
+                    </p>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Config Key</th>
+                                    <th>Environment Variable</th>
+                                    <th>Default / Behavior</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code>api_secret_key</code></td>
+                                    <td><code>DOCKEEPER_API_SECRET</code></td>
+                                    <td>
+                                        <code
+                                            >change-this-to-a-strong-secret-key</code
+                                        >
+                                        (replace before production)
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><code>root_dir</code></td>
+                                    <td><code>DOCKEEPER_ROOT_DIR</code></td>
+                                    <td>
+                                        <code>&lt;project_root&gt;/files</code>
+                                        (forward slashes normalized)
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><code>max_file_size</code></td>
+                                    <td>—</td>
+                                    <td>
+                                        <code>2097152</code> bytes (strict 2 MB
+                                        limit)
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><code>allowed_types</code></td>
+                                    <td>—</td>
+                                    <td>
+                                        <code>jpg</code>, <code>jpeg</code>,
+                                        <code>png</code>, <code>gif</code>,
+                                        <code>webp</code>, <code>pdf</code>,
+                                        <code>doc</code>, <code>docx</code>,
+                                        <code>pptx</code>, <code>txt</code>,
+                                        <code>zip</code> (extension + MIME
+                                        match)
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><code>database</code></td>
+                                    <td>
+                                        <code>DOCKEEPER_DB_HOST</code>,
+                                        <code>PORT</code>, <code>NAME</code>,
+                                        <code>USER</code>, <code>PASS</code>
+                                    </td>
+                                    <td>
+                                        <code>127.0.0.1</code
+                                        >:<code>3306</code>, DB
+                                        <code>dockeeper</code>, user
+                                        <code>root</code>, charset
+                                        <code>utf8mb4</code>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><code>support</code></td>
+                                    <td>
+                                        <code>DOCKEEPER_SUPPORT_ENDPOINT</code>,
+                                        <code>FORM_SECRET</code>,
+                                        <code>EMAIL</code>,
+                                        <code>FROM_EMAIL</code>
+                                    </td>
+                                    <td>
+                                        Endpoint
+                                        <code>/dockeeper/send-email.php</code>,
+                                        recipient
+                                        <code>support@codexsphere.com</code>,
+                                        sender <code>no-reply@localhost</code>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="code-box">
+  <button class="copy-btn" type="button" data-copy="# --- Security ---
+DOCKEEPER_API_SECRET=&quot;your-strong-secret-key&quot;
+
+# --- Root Config ---
+DOCKEEPER_ROOT_DIR=&quot;C:/wamp64/www/dockeeper/files&quot;
+
+# --- DB Config ---
+DOCKEEPER_DB_HOST=&quot;127.0.0.1&quot;
+DOCKEEPER_DB_PORT=&quot;3306&quot;
+DOCKEEPER_DB_NAME=&quot;dockeeper&quot;
+DOCKEEPER_DB_USER=&quot;root&quot;
+DOCKEEPER_DB_PASS=&quot;your-db-password&quot;">Copy</button>
+  <pre><code># --- Security ---
+DOCKEEPER_API_SECRET="your-strong-secret-key"
+
+# --- Root Config ---
+DOCKEEPER_ROOT_DIR="C:/wamp64/www/dockeeper/files"
+
+# --- DB Config ---
+DOCKEEPER_DB_HOST="127.0.0.1"
+DOCKEEPER_DB_PORT="3306"
+DOCKEEPER_DB_NAME="dockeeper"
+DOCKEEPER_DB_USER="root"
+DOCKEEPER_DB_PASS="your-db-password"
+</code></pre>
+</div>
+                </div>
+            </section>
+
+            <section id="apis">
+                <div class="container">
+                    <h2>API Endpoints</h2>
+                    <p class="section-lead">
+                        Base URL on local Wampserver:
+                        <code>http://localhost/dockeeper/public</code>
+                    </p>
+
+                    <div class="api-card">
+                        <div class="api-top">
+                            <span class="method get">GET</span>
+                            <span class="endpoint-path"
+                                >http://localhost/dockeeper/public/ping</span
+                            >
+                        </div>
+                        <p class="api-desc">
+                            Checks that the front controller and routing
+                            pipeline are up and responding.
+                        </p>
+                        <div class="code-box">
+                            <button
+                                class="copy-btn"
+                                type="button"
+                                data-copy="curl -X GET http://localhost/dockeeper/public/ping"
+                            >
+                                Copy
+                            </button>
+                            <pre><code>curl -X GET http://localhost/dockeeper/public/ping</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="api-card">
+                        <div class="api-top">
+                            <span class="method">POST</span>
+                            <span class="endpoint-path"
+                                >http://localhost/dockeeper/public/v1/store</span
+                            >
+                        </div>
+                        <p class="api-desc">
+                            Validates <code>secret_key</code>, checks file size
+                            (max <code>2097152</code> bytes) and extension/MIME
+                            type, resolves <code>target_dir</code> inside
+                            <code>root_dir</code>, stores the file, and saves
+                            metadata.
+                        </p>
+                        <div class="code-box">
+                            <button
+                                class="copy-btn"
+                                type="button"
+                                data-copy='curl -X POST http://localhost/dockeeper/public/v1/store \
+  -F "secret_key=change-this-to-a-strong-secret-key" \
+  -F "target_dir=/test" \
+  -F "file=@/path/to/admin-dp.jpg"'
+                            >
+                                Copy
+                            </button>
+                            <pre><code>curl -X POST http://localhost/dockeeper/public/v1/store \
+  -F "secret_key=change-this-to-a-strong-secret-key" \
+  -F "target_dir=/test" \
+  -F "file=@/path/to/admin-dp.jpg"</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="api-card">
+                        <div class="api-top">
+                            <span class="method">POST</span>
+                            <span class="endpoint-path"
+                                >http://localhost/dockeeper/public/v1/fetch</span
+                            >
+                        </div>
+                        <p class="api-desc">
+                            Authenticates with <code>secret_key</code>, looks up
+                            file metadata (such as <code>file_id</code> and
+                            <code>target_dir</code>), and returns file metadata
+                            along with an <code>access_url</code>.
+                        </p>
+                        <div class="code-box">
+                            <button
+                                class="copy-btn"
+                                type="button"
+                                data-copy='{
+  "secret_key": "change-this-to-a-strong-secret-key",
+  "target_dir": "/test",
+  "file_id": 1
+}'
+                            >
+                                Copy
+                            </button>
+                            <pre><code>{
+  "secret_key": "change-this-to-a-strong-secret-key",
+  "target_dir": "/test",
+  "file_id": 1
+}</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <div class="container footer-inner">
+                <div>
+                    <strong>DocKeeper</strong> — A
+                    <a
+                        href="https://codexsphere.com"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >CodexSphere</a
+                    >
+                    Product
+                </div>
+                <div>
+                    &copy; <span id="year">2026</span> CodexSphere. Open-source
+                    self-hosted documentation.
+                </div>
+            </div>
+        </footer>
+
+        <script>
+            (function () {
+                const yearEl = document.getElementById("year");
+                if (yearEl) {
+                    yearEl.textContent = String(new Date().getFullYear());
+                }
+
+                document.querySelectorAll(".copy-btn").forEach(function (btn) {
+                    btn.addEventListener("click", function () {
+                        const text = btn.getAttribute("data-copy") || "";
+                        if (!text) return;
+
+                        const onSuccess = function () {
+                            const original = btn.textContent;
+                            btn.textContent = "Copied";
+                            setTimeout(function () {
+                                btn.textContent = original;
+                            }, 1400);
+                        };
+
+                        if (
+                            navigator.clipboard &&
+                            navigator.clipboard.writeText
+                        ) {
+                            navigator.clipboard
+                                .writeText(text)
+                                .then(onSuccess)
+                                .catch(function () {});
+                        } else {
+                            const textarea = document.createElement("textarea");
+                            textarea.value = text;
+                            textarea.style.position = "fixed";
+                            textarea.style.opacity = "0";
+                            document.body.appendChild(textarea);
+                            textarea.select();
+                            try {
+                                document.execCommand("copy");
+                                onSuccess();
+                            } catch (e) {}
+                            document.body.removeChild(textarea);
+                        }
+                    });
+                });
+            })();
+        </script>
+    </body>
+</html>

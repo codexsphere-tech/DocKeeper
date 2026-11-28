@@ -1,0 +1,21 @@
+{
+    "name": "dockeeper/file-storage-service",
+    "description": "Minimal PHP 8.2+ / MySQL file storage microservice with secret_key authentication.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.2",
+        "ext-fileinfo": "*",
+        "ext-json": "*",
+        "ext-pdo": "*",
+        "ext-pdo_mysql": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "DocKeeper\\": "src/"
+        }
+    },
+    "scripts": {
+        "serve": "php -S localhost:8000 -t public public/index.php"
+    }
+}
