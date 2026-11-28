@@ -1,4 +1,4 @@
-# [DocKeeper](https://dockeeper.site.je) File Storage Management
+# [DocKeeper](https://dockeeper.site.je): File Storage Management Service
 
 A small PHP 8.2+ / MySQL service that stores uploaded files on disk and their
 metadata in MySQL. Metadata endpoints require a shared `secret_key`; the
