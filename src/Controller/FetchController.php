@@ -12,6 +12,7 @@ use DocKeeper\Http\Response;
 use DocKeeper\Repository\StoredFileRepository;
 use DocKeeper\Security\PathResolver;
 use DocKeeper\Support\DownloadToken;
+use DocKeeper\Support\FileUrl;
 use DocKeeper\Support\Logger;
 use DocKeeper\Storage\LocalStorage;
 
@@ -89,7 +90,12 @@ final class FetchController implements ControllerInterface
             'file_size'       => $record->fileSize,
         ]);
 
-        // 5. Return metadata plus a browser-friendly signed download URL.
+        // 5. Rebuild the direct URL from this .../public/v1/fetch request so it
+        //    follows the current host/subfolder. The store-time value remains
+        //    persisted in PostgreSQL for reference.
+        $fileUrl = FileUrl::fromRequest($request, $record->targetDir, $record->storedFilename);
+
+        // 6. Return metadata plus both the direct URL and the stored file path.
         $tokens = new DownloadToken((string) $this->config->get('api_secret_key', ''));
         $query = http_build_query(
             ['id' => $record->id, 'token' => $tokens->generate($record)],
@@ -107,6 +113,8 @@ final class FetchController implements ControllerInterface
             'extension'         => $record->extension,
             'file_size'         => $record->fileSize,
             'created_at'        => $record->createdAt,
+            'file_url'          => $fileUrl,
+            'file_path'         => $record->fullPath,
             'access_url'        => $request->url('/v1/file') . '?' . $query,
         ]);
     }

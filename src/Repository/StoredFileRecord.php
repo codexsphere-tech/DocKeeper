@@ -16,7 +16,8 @@ final class StoredFileRecord
         public readonly string $extension,
         public readonly int $fileSize,
         public readonly ?int $id = null,
-        public readonly ?string $createdAt = null
+        public readonly ?string $createdAt = null,
+        public readonly ?string $fileUrl = null
     ) {
     }
 
@@ -32,7 +33,8 @@ final class StoredFileRecord
             extension: (string) $row['extension'],
             fileSize: (int) $row['file_size'],
             id: isset($row['id']) ? (int) $row['id'] : null,
-            createdAt: isset($row['created_at']) ? (string) $row['created_at'] : null
+            createdAt: isset($row['created_at']) ? (string) $row['created_at'] : null,
+            fileUrl: isset($row['file_url']) ? (string) $row['file_url'] : null
         );
     }
 }

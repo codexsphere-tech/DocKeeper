@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS stored_files (
     original_filename VARCHAR(255)  NOT NULL,
     target_dir        VARCHAR(255)  NOT NULL,
     full_path         VARCHAR(1024) NOT NULL,
+    file_url          VARCHAR(2048) NOT NULL,
     mime_type         VARCHAR(127)  NOT NULL,
     extension         VARCHAR(16)   NOT NULL,
     file_size         BIGINT        NOT NULL CHECK (file_size >= 0),
@@ -39,7 +40,9 @@ COMMENT ON COLUMN stored_files.original_filename IS
 COMMENT ON COLUMN stored_files.target_dir IS
     'Normalized directory, e.g. /invoices/2026.';
 COMMENT ON COLUMN stored_files.full_path IS
-    'Absolute path inside the storage root; never exposed by the API.';
+    'Absolute path inside the storage root; returned by /v1/fetch as file_path.';
+COMMENT ON COLUMN stored_files.file_url IS
+    'Direct browser URL derived from the request: <base-before-/public>/files/<target_dir>/<stored_filename>.';
 COMMENT ON COLUMN stored_files.mime_type IS
     'MIME type detected from file content.';
 COMMENT ON COLUMN stored_files.extension IS

@@ -16,7 +16,7 @@ use Throwable;
 final class StoredFileRepository
 {
     private const COLUMNS = 'id, stored_filename, original_filename, target_dir,
-        full_path, mime_type, extension, file_size,
+        full_path, file_url, mime_type, extension, file_size,
         to_char(created_at, \'YYYY-MM-DD HH24:MI:SS\') AS created_at';
 
     public function __construct(private readonly PDO $pdo)
@@ -28,9 +28,9 @@ final class StoredFileRepository
     {
         $statement = $this->pdo->prepare(
             'INSERT INTO stored_files
-                (stored_filename, original_filename, target_dir, full_path, mime_type, extension, file_size)
+                (stored_filename, original_filename, target_dir, full_path, file_url, mime_type, extension, file_size)
              VALUES
-                (:stored_filename, :original_filename, :target_dir, :full_path, :mime_type, :extension, :file_size)
+                (:stored_filename, :original_filename, :target_dir, :full_path, :file_url, :mime_type, :extension, :file_size)
              RETURNING id'
         );
 
@@ -40,6 +40,7 @@ final class StoredFileRepository
                 ':original_filename' => $record->originalFilename,
                 ':target_dir'        => $record->targetDir,
                 ':full_path'         => $record->fullPath,
+                ':file_url'          => $record->fileUrl,
                 ':mime_type'         => $record->mimeType,
                 ':extension'         => $record->extension,
                 ':file_size'         => $record->fileSize,

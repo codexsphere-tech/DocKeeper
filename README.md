@@ -130,6 +130,17 @@ and `zip` are accepted (extension **and** detected MIME type). The maximum
 size is 2,097,152 bytes. `target_dir` may not contain `..`, backslashes,
 colons, URL schemes, or any characters outside `A-Za-z0-9._/-`.
 
+`/v1/store` also returns a `file_url` and saves it in PostgreSQL. For a request
+to `http://localhost/dockeeper-git/DocKeeper/public/v1/store`, the API takes the
+base URL before `/public` (`http://localhost/dockeeper-git/DocKeeper`) and builds:
+
+```text
+http://localhost/dockeeper-git/DocKeeper/files/<target_dir>/<stored_filename>
+```
+
+`/v1/fetch` rebuilds the same URL from its own request URL, so it follows the
+host and subfolder the client is actually using.
+
 ### Fetch a file
 
 ```bash
@@ -139,8 +150,9 @@ curl -i -X POST http://localhost:8000/v1/fetch \
 ```
 
 `filename` (the `stored_filename` from `/v1/store`) may be used instead of
-`file_id`. Results are scoped to `target_dir`. Responses include all metadata
-and an `access_url`, but no longer embed the file as `content_base64`:
+`file_id`. Results are scoped to `target_dir`. Responses include all metadata,
+the directly servable `file_url`, the stored absolute `file_path`, and an
+`access_url`, but no longer embed the file as `content_base64`:
 
 ```json
 {
@@ -154,6 +166,8 @@ and an `access_url`, but no longer embed the file as `content_base64`:
     "extension": "jpg",
     "file_size": 26651,
     "created_at": "2026-11-28 16:19:34",
+    "file_url": "http://localhost/dockeeper-git/DocKeeper/files/test/20261128_161933_a404781fc08f.jpg",
+    "file_path": "C:/wamp64/www/dockeeper-git/DocKeeper/files/test/20261128_161933_a404781fc08f.jpg",
     "access_url": "http://localhost:8000/v1/file?id=1&token=<signed-token>"
   }
 }
@@ -225,13 +239,15 @@ metadata rows must be moved manually:
 
 1. Stop writes to the old service and make a MySQL backup.
 2. Export `stored_files` to CSV with columns in this order:
-   `id, stored_filename, original_filename, target_dir, full_path, mime_type,
-   extension, file_size, created_at`. Use `YYYY-MM-DD HH:MI:SS` for
+   `id, stored_filename, original_filename, target_dir, full_path, file_url,
+   mime_type, extension, file_size, created_at`. Use `YYYY-MM-DD HH:MI:SS` for
    `created_at`; the PostgreSQL column is `TIMESTAMP` (no timezone conversion).
+   For rows without a saved URL, apply
+   `database/migrations/001_add_file_url.sql` after import to backfill it.
 3. Apply `database/schema.sql` to the new PostgreSQL database, then import:
 
    ```bash
-   psql -h 127.0.0.1 -U postgres -d dockeeper -c "\copy stored_files (id, stored_filename, original_filename, target_dir, full_path, mime_type, extension, file_size, created_at) FROM 'stored_files.csv' WITH (FORMAT csv, HEADER false)"
+   psql -h 127.0.0.1 -U postgres -d dockeeper -c "\copy stored_files (id, stored_filename, original_filename, target_dir, full_path, file_url, mime_type, extension, file_size, created_at) FROM 'stored_files.csv' WITH (FORMAT csv, HEADER false)"
    ```
 
 4. Advance the identity sequence after importing explicit ids:

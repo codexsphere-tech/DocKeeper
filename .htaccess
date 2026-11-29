@@ -1,11 +1,11 @@
 # DocKeeper public root hardening.
-# The landing page, assets, send-email.php and public/ remain reachable.
+# The landing page, assets, send-email.php, public/ and files/ remain reachable.
 
 Options -Indexes
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteRule ^(?:config|src|database|logs|files|vendor)(?:/|$) - [F,L]
+  RewriteRule ^(?:config|src|database|logs|vendor)(?:/|$) - [F,L]
 </IfModule>
 
 <FilesMatch "^(?:composer\.json|API_DOCS\.md|README\.md|\.env)">

@@ -16,6 +16,7 @@ use DocKeeper\Security\PathResolver;
 use DocKeeper\Support\Logger;
 use DocKeeper\Storage\LocalStorage;
 use DocKeeper\Storage\UploadedFile;
+use DocKeeper\Support\FileUrl;
 use Throwable;
 
 /** POST /v1/store: validate, save to disk, then insert metadata into PostgreSQL. */
@@ -62,6 +63,11 @@ final class StoreController implements ControllerInterface
         // 4. Generate an opaque server-side filename (never trust client names).
         $storedFilename = date('Ymd_His') . '_' . bin2hex(random_bytes(6)) . '.' . $validated->extension;
 
+        // Build the direct URL from this .../public/v1/store request: drop the
+        // final /public from the app base, then append /files/<dir>/<filename>.
+        // It is saved with the metadata so clients do not need /v1/file.
+        $fileUrl = FileUrl::fromRequest($request, $targetDir, $storedFilename);
+
         // 5. Write the binary to <root_dir>/<target_dir>.
         $fullPath = $this->storage->save($targetDir, $validated->tmpPath, $storedFilename);
 
@@ -73,7 +79,8 @@ final class StoreController implements ControllerInterface
             fullPath: $fullPath,
             mimeType: $validated->mimeType,
             extension: $validated->extension,
-            fileSize: $validated->size
+            fileSize: $validated->size,
+            fileUrl: $fileUrl
         );
 
         try {
@@ -104,6 +111,7 @@ final class StoreController implements ControllerInterface
             'mime_type'         => $validated->mimeType,
             'extension'         => $validated->extension,
             'file_size'         => $validated->size,
+            'file_url'          => $fileUrl,
         ]);
     }
 }
