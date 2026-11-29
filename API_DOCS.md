@@ -31,6 +31,7 @@ DocKeeper provides four HTTP endpoints:
 | `GET` | `/ping` | Lightweight health check | None |
 | `POST` | `/v1/store` | Validate and store an uploaded file | `secret_key` in body |
 | `POST` | `/v1/fetch` | Look up metadata and return direct/local paths plus a signed URL | `secret_key` in body |
+| `DELETE` | `/v1/delete` | Delete a stored file by its `file_url` | `secret_key` in body |
 | `GET` | `/v1/file` | Stream the stored binary | Signed `token`, `secret_key` query, or Bearer secret |
 
 Core capabilities:
@@ -42,6 +43,7 @@ Core capabilities:
 - Resolve file access by `file_id` or `stored_filename`, scoped to `target_dir`.
 - Persist a directly servable `file_url` derived from the incoming `/public` request URL, `target_dir`, and `stored_filename`.
 - Return `file_url` and `file_path` from `/v1/fetch`, plus a signed `access_url`, instead of embedding file content as base64.
+- Delete files idempotently through `/v1/delete` using the saved `file_url`.
 - Stream files with correct `Content-Type`, `Content-Length`, and sanitized `Content-Disposition`.
 - Keep path traversal protection on every filesystem operation.
 - Log timestamped `INFO`, `WARN`, and `ERROR` events to `logs/dockeeper.log`, with credential redaction.
@@ -180,9 +182,9 @@ It is bound to the database record and the server secret. It has no expiry. It b
 
 | Content type | How fields are read | Files | Typical endpoint |
 | --- | --- | --- | --- |
-| `application/json` | `php://input` decoded to an associative array | No | `/v1/fetch` |
+| `application/json` | `php://input` decoded to an associative array | No | `/v1/fetch`, `/v1/delete` |
 | `multipart/form-data` | `$_POST` fields plus `$_FILES['file']` | Yes | `/v1/store` |
-| `application/x-www-form-urlencoded` | `$_POST` fields | No | `/v1/fetch` |
+| `application/x-www-form-urlencoded` | `$_POST` fields for `POST`; parsed `php://input` for `DELETE` | No | `/v1/fetch`, `/v1/delete` |
 | Query string | `$_GET` | No | `/v1/file` |
 
 Notes:
@@ -758,6 +760,89 @@ Legacy rows that point outside the current root, for example `C:/files/...`, pro
 
 ---
 
+## `DELETE /v1/delete`
+
+### Description
+
+Deletes one stored file by its public `file_url`. Authentication runs first and is checked against `secret_key` in `config/app.php`, never in PostgreSQL. The URL is parsed into a safe `/files/<dir>/<filename>` path; bad schemes, credentials, query strings, fragments and traversal are rejected.
+
+The operation is idempotent: if no metadata row matches the filename and saved URL, the endpoint returns `200` with `"deleted": false` instead of an error. When a row matches, the binary is removed first (a missing file is acceptable), then the `stored_files` row is deleted.
+
+### Request requirements
+
+| Item | Requirement |
+| --- | --- |
+| Method | `DELETE` |
+| Content-Type | `application/json` or `application/x-www-form-urlencoded` |
+| Global auth | `secret_key` required in the body |
+| Upload | None |
+
+Fields:
+
+| Field | Location | Type | Required | Validation |
+| --- | --- | --- | --- | --- |
+| `secret_key` | Body | string | Yes | Must equal configured `api_secret_key` |
+| `file_url` | Body | string | Yes | Absolute `http`/`https` URL containing `/files/<dir>/<filename>` |
+
+Example:
+
+```bash
+curl -i -X DELETE http://localhost:8000/v1/delete \
+  -H "Content-Type: application/json" \
+  -d '{
+        "secret_key": "<shared-secret>",
+        "file_url": "https://dockeeper.brajesh.cyou/files/niti/profile/20261129_144433_20c720a81e16.jpeg"
+      }'
+```
+
+### Success — deleted
+
+```json
+{
+  "status": "success",
+  "data": {
+    "id": 12,
+    "file_url": "https://dockeeper.brajesh.cyou/files/niti/profile/20261129_144433_20c720a81e16.jpeg",
+    "stored_filename": "20261129_144433_20c720a81e16.jpeg",
+    "target_dir": "/niti/profile",
+    "deleted": true,
+    "deleted_on_disk": true,
+    "deleted_from_database": true,
+    "message": "File deleted."
+  }
+}
+```
+
+### Success — no-op
+
+Calling the endpoint again with the same URL is safe:
+
+```json
+{
+  "status": "success",
+  "data": {
+    "file_url": "https://dockeeper.brajesh.cyou/files/niti/profile/20261129_144433_20c720a81e16.jpeg",
+    "stored_filename": "20261129_144433_20c720a81e16.jpeg",
+    "target_dir": "/niti/profile",
+    "deleted": false,
+    "deleted_on_disk": false,
+    "deleted_from_database": false,
+    "message": "No matching file found; nothing to delete."
+  }
+}
+```
+
+### Validation scenarios — `422`
+
+| Condition | Message |
+| --- | --- |
+| `file_url` missing or empty | `Field "file_url" is required.` |
+| Non-`http`/`https` URL, missing host, credentials, query or fragment | `Invalid file_url.` |
+| URL without `/files/` or without a directory | `Invalid file_url: expected a /files/ path.` / `Invalid file_url: expected /files/<dir>/<filename>.` |
+| `..` in path or unsafe filename | `Invalid file_url: path traversal is not allowed.` / `Invalid filename.` |
+
+---
+
 ## `GET /v1/file`
 
 ### Description
@@ -943,11 +1028,12 @@ Content-Type: application/json; charset=utf-8
 
 | Situation | Status | Exact response message | Applies to |
 | --- | ---: | --- | --- |
-| Missing `secret_key` | `401` | `Unauthorized: secret_key is required.` | `/v1/store`, `/v1/fetch` |
-| Invalid `secret_key` | `401` | `Unauthorized: invalid secret_key.` | `/v1/store`, `/v1/fetch` |
+| Missing `secret_key` | `401` | `Unauthorized: secret_key is required.` | `/v1/store`, `/v1/fetch`, `/v1/delete` |
+| Invalid `secret_key` | `401` | `Unauthorized: invalid secret_key.` | `/v1/store`, `/v1/fetch`, `/v1/delete` |
 | Missing/invalid file token or secret | `401` | `Unauthorized: valid access token or secret_key required.` | `/v1/file` |
 | Unknown endpoint with `POST` and valid body secret | `404` | `Endpoint not found.` | All except `/ping` |
 | Unknown endpoint with non-`POST` method and valid body secret | `405` | `Only POST requests are allowed.` | All except `/ping` and `/v1/file` |
+| `POST /v1/delete` with valid body secret | `405` | `Only DELETE requests are allowed.` | `/v1/delete` |
 | Wrong method on POST route with valid body secret | `405` | `Only POST requests are allowed.` | `/v1/store`, `/v1/fetch` |
 | Wrong method on file route | `405` | `Only GET requests are allowed.` | `/v1/file` |
 | Wrong method / unknown path without a valid body secret | `401` | `Unauthorized: secret_key is required.` / `Unauthorized: invalid secret_key.` | All except `/ping` and `/v1/file` |
@@ -961,6 +1047,7 @@ Content-Type: application/json; charset=utf-8
 | Missing lookup key | `422` | `Provide either file_id or filename.` | `/v1/fetch` |
 | Invalid `file_id` | `422` | `file_id must be a positive integer.` | `/v1/fetch` |
 | Invalid `filename` | `422` | `Invalid filename.` | `/v1/fetch` |
+| Missing/unsafe `file_url` | `422` | `Field "file_url" is required.` / `Invalid file_url...` / `Invalid filename.` | `/v1/delete` |
 | No metadata row for lookup | `422` | `File record not found in database for the given target_dir.` / `File record not found.` | `/v1/fetch`, `/v1/file` |
 | File missing on disk | `422` | `File is missing on disk.` | `/v1/fetch`, `/v1/file` |
 | Invalid file `id` | `422` | `Query parameter "id" must be a positive integer.` | `/v1/file` |

@@ -52,6 +52,27 @@ final class LocalStorage
     }
 
     /**
+     * Deletes a stored file when present.
+     *
+     * Returns false when the file was already gone, so callers can stay
+     * idempotent. Failures while deleting an existing file are real errors.
+     */
+    public function delete(string $fullPath): bool
+    {
+        $this->paths->assertInsideRoot($fullPath);
+
+        if (!is_file($fullPath)) {
+            return false;
+        }
+
+        if (!@unlink($fullPath)) {
+            throw new StorageException('Unable to delete stored file.');
+        }
+
+        return true;
+    }
+
+    /**
      * Opens a validated file for streaming.
      *
      * @return resource|false Readable binary stream, or false when unavailable.

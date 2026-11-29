@@ -96,6 +96,63 @@ final class PathResolver
         return basename($value);
     }
 
+    /**
+     * Parses a stored file URL into a safe target directory and filename.
+     *
+     * Example: https://host/files/niti/profile/20261129_144433_abcd.jpeg
+     * returns ['target_dir' => '/niti/profile', 'stored_filename' => '...'].
+     *
+     * @return array{target_dir: string, stored_filename: string}
+     */
+    public function parseStoredFileUrl(mixed $value): array
+    {
+        if (!is_string($value) || trim($value) === '') {
+            throw new ValidationException('Field "file_url" is required.');
+        }
+
+        $parts = parse_url(trim($value));
+        if (
+            $parts === false
+            || !isset($parts['scheme'], $parts['host'])
+            || ($parts['host'] ?? '') === ''
+            || !in_array(strtolower((string) $parts['scheme']), ['http', 'https'], true)
+            || isset($parts['user'])
+            || isset($parts['pass'])
+            || isset($parts['query'])
+            || isset($parts['fragment'])
+        ) {
+            throw new ValidationException('Invalid file_url.');
+        }
+
+        // Decode before validating so %2e%2e/ cannot hide path traversal.
+        $path = rawurldecode((string) ($parts['path'] ?? ''));
+        $path = str_replace('\\', '/', $path);
+
+        $marker = '/files/';
+        $position = strpos($path, $marker);
+        if ($position === false) {
+            throw new ValidationException('Invalid file_url: expected a /files/ path.');
+        }
+
+        $relative = rtrim(substr($path, $position + strlen($marker)), '/');
+        if ($relative === '' || str_contains($relative, '..')) {
+            throw new ValidationException('Invalid file_url: path traversal is not allowed.');
+        }
+
+        $slash = strrpos($relative, '/');
+        if ($slash === false || $slash === 0) {
+            throw new ValidationException('Invalid file_url: expected /files/<dir>/<filename>.');
+        }
+
+        $targetDir = $this->normalizeTargetDir(substr($relative, 0, $slash));
+        $storedFilename = $this->sanitizeFilename(substr($relative, $slash + 1));
+
+        return [
+            'target_dir'      => $targetDir,
+            'stored_filename' => $storedFilename,
+        ];
+    }
+
     /** Final defence: verify a resolved path is inside the storage root. */
     public function assertInsideRoot(string $path): void
     {

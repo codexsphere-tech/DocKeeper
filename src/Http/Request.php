@@ -73,7 +73,19 @@ final class Request
             }
         } else {
             // multipart/form-data or application/x-www-form-urlencoded.
+            // PHP only populates $_POST for POST, so parse the raw body for
+            // DELETE/PUT/PATCH clients that send form fields.
             $body = $_POST;
+            if (
+                $method !== 'POST'
+                && str_contains($contentType, 'application/x-www-form-urlencoded')
+            ) {
+                $raw = file_get_contents('php://input');
+                if ($raw !== false && $raw !== '') {
+                    parse_str($raw, $parsed);
+                    $body = is_array($parsed) ? $parsed : [];
+                }
+            }
             if (isset($_FILES['file']) && is_array($_FILES['file'])) {
                 $file = $_FILES['file'];
             }

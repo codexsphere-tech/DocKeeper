@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use DocKeeper\Config\Config;
 use DocKeeper\Config\DatabaseConnection;
+use DocKeeper\Controller\DeleteController;
 use DocKeeper\Controller\FetchController;
 use DocKeeper\Controller\PingController;
 use DocKeeper\Controller\ServeFileController;
@@ -72,6 +73,9 @@ try {
             ],
             [
                 '/v1/file' => new ServeFileController($config, $paths, $storage, $connectionFactory, $logger),
+            ],
+            [
+                '/v1/delete' => new DeleteController($config, $paths, $storage, $connectionFactory, $logger),
             ]
         );
 

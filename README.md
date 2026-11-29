@@ -23,7 +23,7 @@ src/Exception/               HTTP-aware custom exceptions
 src/Security/                Authenticator, path resolver, file validator
 src/Storage/                 Upload DTOs + filesystem access
 src/Repository/              PostgreSQL metadata repository + record DTO
-src/Controller/              /v1/store, /v1/fetch, /v1/file and /ping handlers
+src/Controller/              /v1/store, /v1/fetch, /v1/delete, /v1/file and /ping handlers
 src/Http/                    Request, Response, FileResponse, Router, ErrorHandler
 src/Support/                 Logger, signed download tokens, support form tokens
 ```
@@ -177,6 +177,22 @@ the directly servable `file_url`, the stored absolute `file_path`, and an
 becomes `http://localhost/dockeeper/public/v1/file?...` when the app runs in a
 subfolder, and `http://localhost:8000/v1/file?...` behind a VirtualHost. An
 HTTPS proxy is detected via `X-Forwarded-Proto: https`.
+
+### Delete a file
+
+```bash
+curl -i -X DELETE http://localhost:8000/v1/delete \
+  -H "Content-Type: application/json" \
+  -d '{
+        "secret_key": "change-this-to-a-strong-secret-key",
+        "file_url": "https://dockeeper.brajesh.cyou/files/niti/profile/20261129_144433_20c720a81e16.jpeg"
+      }'
+```
+
+`/v1/delete` checks `secret_key` against `config/app.php` first, parses the URL
+into a safe `/files/<dir>/<filename>` path, and deletes both the disk file and
+the PostgreSQL row. Unknown URLs return `200` with `"deleted": false` so the
+call is safely repeatable.
 
 ### Stream a file
 

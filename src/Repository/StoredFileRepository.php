@@ -95,6 +95,36 @@ final class StoredFileRepository
         );
     }
 
+    /** Exact lookup used by /v1/delete: filename plus its stored public URL. */
+    public function findByStoredFilenameAndFileUrl(string $storedFilename, string $fileUrl): ?StoredFileRecord
+    {
+        return $this->fetchOne(
+            'SELECT ' . self::COLUMNS . '
+               FROM stored_files
+              WHERE stored_filename = :stored_filename AND file_url = :file_url
+              LIMIT 1',
+            [':stored_filename' => $storedFilename, ':file_url' => $fileUrl]
+        );
+    }
+
+    /** Deletes one metadata row by id. Returns false when it was already gone. */
+    public function deleteById(?int $id): bool
+    {
+        if ($id === null || $id <= 0) {
+            return false;
+        }
+
+        try {
+            $statement = $this->pdo->prepare('DELETE FROM stored_files WHERE id = :id');
+            $statement->bindValue(':id', $id, PDO::PARAM_INT);
+            $statement->execute();
+
+            return $statement->rowCount() > 0;
+        } catch (Throwable $exception) {
+            throw new RepositoryException('Unable to delete file metadata.', $exception);
+        }
+    }
+
     /**
      * Bind values with explicit PDO types so PostgreSQL does not have to guess.
      *
