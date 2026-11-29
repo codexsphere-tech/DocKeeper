@@ -1,18 +1,16 @@
 # Stored files are intentionally served directly by Apache.
-# Keep directory listings disabled, but allow direct requests to images,
-# documents and other files in this tree (including subdirectories).
+# Directory listings stay disabled, but direct file requests are allowed
+# from any client (laptop browser, remote API client, etc.).
 
 Options -Indexes
 
 <IfModule mod_authz_core.c>
-  # Apache 2.4: preserve the site's localhost-only access policy.
-  Require local
+  # Apache 2.4: no source-IP restriction on stored files.
+  Require all granted
 </IfModule>
 
 <IfModule !mod_authz_core.c>
   # Apache 2.2 fallback.
-  Order deny,allow
-  Deny from all
-  Allow from 127.0.0.1
-  Allow from ::1
+  Order allow,deny
+  Allow from all
 </IfModule>

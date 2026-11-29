@@ -3,6 +3,16 @@
 
 Options -Indexes
 
+# The app (including /public and /files) is reachable from any client.
+# Sensitive files are still denied by the FilesMatch block below.
+<IfModule mod_authz_core.c>
+  Require all granted
+</IfModule>
+<IfModule !mod_authz_core.c>
+  Order allow,deny
+  Allow from all
+</IfModule>
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteRule ^(?:config|src|database|logs|vendor)(?:/|$) - [F,L]
