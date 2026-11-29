@@ -414,6 +414,11 @@
                 color: var(--success);
             }
 
+            .method.delete {
+                background: #fee2e2;
+                color: #b91c1c;
+            }
+
             .endpoint-path {
                 font-family:
                     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
@@ -427,6 +432,26 @@
                 color: var(--text-secondary);
                 font-size: 0.95rem;
                 margin-bottom: 10px;
+            }
+
+            .api-meta {
+                font-size: 0.85rem;
+                color: var(--text-muted);
+                margin-bottom: 12px;
+            }
+
+            .code-label {
+                display: block;
+                font-size: 0.74rem;
+                font-weight: 700;
+                letter-spacing: 0.05em;
+                text-transform: uppercase;
+                color: var(--text-muted);
+                margin-top: 14px;
+            }
+
+            .code-label + .code-box {
+                margin-top: 6px;
             }
 
             /* Footer */
@@ -504,8 +529,12 @@
                         WAMP/LAMP setups and shared hosting.
                     </p>
                     <div class="hero-actions">
-                        <a href="#config" class="btn btn-primary"
-                            >Configuration Guide</a
+                        <a
+                            href="https://github.com/codexsphere-tech/DocKeeper.git"
+                            class="btn btn-primary"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            >GitHub Repository</a
                         >
                         <a href="#apis" class="btn btn-secondary"
                             >API Endpoints</a
@@ -689,9 +718,19 @@ return [
                 <div class="container">
                     <h2>API Endpoints</h2>
                     <p class="section-lead">
-                        Base URL on local Wampserver:
-                        <code>http://localhost/dockeeper/public</code>
+                        Base URL detected from this page:
+                        <code id="api-base-url">http://localhost/dockeeper</code>.
+                        Each endpoint below is built by attaching
+                        <code>/public/...</code> to that base. Open this page
+                        from another host or subfolder and the examples update
+                        automatically.
                     </p>
+                    <noscript>
+                        <p class="api-meta">
+                            Enable JavaScript to replace the example host with
+                            the URL you are currently browsing.
+                        </p>
+                    </noscript>
 
                     <div class="api-card">
                         <div class="api-top">
@@ -700,19 +739,30 @@ return [
                                 >http://localhost/dockeeper/public/ping</span
                             >
                         </div>
+                        <div class="api-meta">
+                            Auth: none &middot; Response: <code>text/plain</code>
+                        </div>
                         <p class="api-desc">
-                            Checks that the front controller and routing
-                            pipeline are up and responding.
+                            Lightweight health check. Confirms the front
+                            controller and router are responding.
                         </p>
+                        <span class="code-label">Request</span>
                         <div class="code-box">
                             <button
                                 class="copy-btn"
                                 type="button"
-                                data-copy="curl -X GET http://localhost/dockeeper/public/ping"
+                                data-copy="curl -X GET &quot;http://localhost/dockeeper/public/ping&quot;"
                             >
                                 Copy
                             </button>
-                            <pre><code>curl -X GET http://localhost/dockeeper/public/ping</code></pre>
+                            <pre><code>curl -X GET "http://localhost/dockeeper/public/ping"</code></pre>
+                        </div>
+                        <span class="code-label">Response body</span>
+                        <div class="code-box">
+                            <button class="copy-btn" type="button" data-copy="pong">
+                                Copy
+                            </button>
+                            <pre><code>pong</code></pre>
                         </div>
                     </div>
 
@@ -723,28 +773,68 @@ return [
                                 >http://localhost/dockeeper/public/v1/store</span
                             >
                         </div>
+                        <div class="api-meta">
+                            Auth: <code>secret_key</code> in multipart form
+                            &middot; Response: <code>application/json</code>
+                        </div>
                         <p class="api-desc">
                             Validates <code>secret_key</code>, checks file size
                             (max <code>2097152</code> bytes) and extension/MIME
                             type, resolves <code>target_dir</code> inside
-                            <code>root_dir</code>, stores the file, and saves
-                            metadata.
+                            <code>root_dir</code>, stores the binary, and saves
+                            metadata with a direct <code>file_url</code>.
                         </p>
+                        <span class="code-label">Request</span>
                         <div class="code-box">
                             <button
                                 class="copy-btn"
                                 type="button"
-                                data-copy='curl -X POST http://localhost/dockeeper/public/v1/store \
-  -F "secret_key=change-this-to-a-strong-secret-key" \
-  -F "target_dir=/test" \
-  -F "file=@/path/to/admin-dp.jpg"'
+                                data-copy="curl -X POST &quot;http://localhost/dockeeper/public/v1/store&quot; \
+  -F &quot;secret_key=change-this-to-a-strong-secret-key&quot; \
+  -F &quot;target_dir=/test&quot; \
+  -F &quot;file=@/path/to/admin-dp.jpg&quot;"
                             >
                                 Copy
                             </button>
-                            <pre><code>curl -X POST http://localhost/dockeeper/public/v1/store \
+                            <pre><code>curl -X POST "http://localhost/dockeeper/public/v1/store" \
   -F "secret_key=change-this-to-a-strong-secret-key" \
   -F "target_dir=/test" \
   -F "file=@/path/to/admin-dp.jpg"</code></pre>
+                        </div>
+                        <span class="code-label">Response body</span>
+                        <div class="code-box">
+                            <button
+                                class="copy-btn"
+                                type="button"
+                                data-copy="{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;data&quot;: {
+    &quot;id&quot;: 6,
+    &quot;target_dir&quot;: &quot;/test&quot;,
+    &quot;stored_filename&quot;: &quot;20261129_144433_20c720a81e16.jpeg&quot;,
+    &quot;original_filename&quot;: &quot;admin-dp.jpg&quot;,
+    &quot;mime_type&quot;: &quot;image/jpeg&quot;,
+    &quot;extension&quot;: &quot;jpeg&quot;,
+    &quot;file_size&quot;: 41618,
+    &quot;file_url&quot;: &quot;http://localhost/dockeeper/files/test/20261129_144433_20c720a81e16.jpeg&quot;
+  }
+}"
+                            >
+                                Copy
+                            </button>
+                            <pre><code>{
+  "status": "success",
+  "data": {
+    "id": 6,
+    "target_dir": "/test",
+    "stored_filename": "20261129_144433_20c720a81e16.jpeg",
+    "original_filename": "admin-dp.jpg",
+    "mime_type": "image/jpeg",
+    "extension": "jpeg",
+    "file_size": 41618,
+    "file_url": "http://localhost/dockeeper/files/test/20261129_144433_20c720a81e16.jpeg"
+  }
+}</code></pre>
                         </div>
                     </div>
 
@@ -755,30 +845,209 @@ return [
                                 >http://localhost/dockeeper/public/v1/fetch</span
                             >
                         </div>
+                        <div class="api-meta">
+                            Auth: <code>secret_key</code> in JSON/form body
+                            &middot; Response: <code>application/json</code>
+                        </div>
                         <p class="api-desc">
-                            Authenticates with <code>secret_key</code>, looks up
-                            file metadata (such as <code>file_id</code> and
-                            <code>target_dir</code>), and returns file metadata
-                            with <code>file_url</code>, <code>file_path</code>,
-                            and an <code>access_url</code>.
+                            Looks up metadata by <code>file_id</code> or
+                            <code>filename</code> scoped to
+                            <code>target_dir</code>, checks that the file still
+                            exists on disk, and returns direct and signed access
+                            URLs.
                         </p>
+                        <span class="code-label">Request</span>
                         <div class="code-box">
                             <button
                                 class="copy-btn"
                                 type="button"
-                                data-copy='{
-  "secret_key": "change-this-to-a-strong-secret-key",
-  "target_dir": "/test",
-  "file_id": 1
-}'
+                                data-copy="curl -X POST &quot;http://localhost/dockeeper/public/v1/fetch&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{
+    &quot;secret_key&quot;: &quot;change-this-to-a-strong-secret-key&quot;,
+    &quot;target_dir&quot;: &quot;/test&quot;,
+    &quot;file_id&quot;: 6
+  }'"
+                            >
+                                Copy
+                            </button>
+                            <pre><code>curl -X POST "http://localhost/dockeeper/public/v1/fetch" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "secret_key": "change-this-to-a-strong-secret-key",
+    "target_dir": "/test",
+    "file_id": 6
+  }'</code></pre>
+                        </div>
+                        <span class="code-label">Response body</span>
+                        <div class="code-box">
+                            <button
+                                class="copy-btn"
+                                type="button"
+                                data-copy="{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;data&quot;: {
+    &quot;id&quot;: 6,
+    &quot;target_dir&quot;: &quot;/test&quot;,
+    &quot;stored_filename&quot;: &quot;20261129_144433_20c720a81e16.jpeg&quot;,
+    &quot;original_filename&quot;: &quot;csx-niti-logo-2.jpeg&quot;,
+    &quot;mime_type&quot;: &quot;image/jpeg&quot;,
+    &quot;extension&quot;: &quot;jpeg&quot;,
+    &quot;file_size&quot;: 41618,
+    &quot;created_at&quot;: &quot;2026-11-29 17:40:40&quot;,
+    &quot;file_url&quot;: &quot;http://localhost/dockeeper/files/test/20261129_144433_20c720a81e16.jpeg&quot;,
+    &quot;file_path&quot;: &quot;C:/wamp64/www/dockeeper/files/test/20261129_144433_20c720a81e16.jpeg&quot;,
+    &quot;access_url&quot;: &quot;http://localhost/dockeeper/public/v1/file?id=6&amp;token=&lt;signed-token&gt;&quot;
+  }
+}"
                             >
                                 Copy
                             </button>
                             <pre><code>{
-  "secret_key": "change-this-to-a-strong-secret-key",
-  "target_dir": "/test",
-  "file_id": 1
+  "status": "success",
+  "data": {
+    "id": 6,
+    "target_dir": "/test",
+    "stored_filename": "20261129_144433_20c720a81e16.jpeg",
+    "original_filename": "csx-niti-logo-2.jpeg",
+    "mime_type": "image/jpeg",
+    "extension": "jpeg",
+    "file_size": 41618,
+    "created_at": "2026-11-29 17:40:40",
+    "file_url": "http://localhost/dockeeper/files/test/20261129_144433_20c720a81e16.jpeg",
+    "file_path": "C:/wamp64/www/dockeeper/files/test/20261129_144433_20c720a81e16.jpeg",
+    "access_url": "http://localhost/dockeeper/public/v1/file?id=6&amp;token=&lt;signed-token&gt;"
+  }
 }</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="api-card">
+                        <div class="api-top">
+                            <span class="method delete">DELETE</span>
+                            <span class="endpoint-path"
+                                >http://localhost/dockeeper/public/v1/delete</span
+                            >
+                        </div>
+                        <div class="api-meta">
+                            Auth: <code>secret_key</code> in JSON/form body
+                            &middot; Response: <code>application/json</code>
+                        </div>
+                        <p class="api-desc">
+                            Deletes a stored file by its saved
+                            <code>file_url</code>. Authentication runs first,
+                            the URL is checked for traversal, and the binary is
+                            removed before the metadata row. An unknown URL is
+                            a safe no-op with <code>"deleted": false</code>.
+                        </p>
+                        <span class="code-label">Request</span>
+                        <div class="code-box">
+                            <button
+                                class="copy-btn"
+                                type="button"
+                                data-copy="curl -X DELETE &quot;http://localhost/dockeeper/public/v1/delete&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{
+    &quot;secret_key&quot;: &quot;change-this-to-a-strong-secret-key&quot;,
+    &quot;file_url&quot;: &quot;http://localhost/dockeeper/files/test/20261129_144433_20c720a81e16.jpeg&quot;
+  }'"
+                            >
+                                Copy
+                            </button>
+                            <pre><code>curl -X DELETE "http://localhost/dockeeper/public/v1/delete" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "secret_key": "change-this-to-a-strong-secret-key",
+    "file_url": "http://localhost/dockeeper/files/test/20261129_144433_20c720a81e16.jpeg"
+  }'</code></pre>
+                        </div>
+                        <span class="code-label">Response body</span>
+                        <div class="code-box">
+                            <button
+                                class="copy-btn"
+                                type="button"
+                                data-copy="{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;data&quot;: {
+    &quot;id&quot;: 6,
+    &quot;file_url&quot;: &quot;http://localhost/dockeeper/files/test/20261129_144433_20c720a81e16.jpeg&quot;,
+    &quot;stored_filename&quot;: &quot;20261129_144433_20c720a81e16.jpeg&quot;,
+    &quot;target_dir&quot;: &quot;/test&quot;,
+    &quot;deleted&quot;: true,
+    &quot;deleted_on_disk&quot;: true,
+    &quot;deleted_from_database&quot;: true,
+    &quot;message&quot;: &quot;File deleted.&quot;
+  }
+}"
+                            >
+                                Copy
+                            </button>
+                            <pre><code>{
+  "status": "success",
+  "data": {
+    "id": 6,
+    "file_url": "http://localhost/dockeeper/files/test/20261129_144433_20c720a81e16.jpeg",
+    "stored_filename": "20261129_144433_20c720a81e16.jpeg",
+    "target_dir": "/test",
+    "deleted": true,
+    "deleted_on_disk": true,
+    "deleted_from_database": true,
+    "message": "File deleted."
+  }
+}</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="api-card">
+                        <div class="api-top">
+                            <span class="method get">GET</span>
+                            <span class="endpoint-path"
+                                >http://localhost/dockeeper/public/v1/file?id=6&amp;token=&lt;signed-token&gt;</span
+                            >
+                        </div>
+                        <div class="api-meta">
+                            Auth: signed <code>token</code>,
+                            <code>secret_key</code> query, or Bearer secret
+                            &middot; Response: binary stream
+                        </div>
+                        <p class="api-desc">
+                            Streams the stored binary with the MIME type and
+                            original filename from metadata. Use
+                            <code>download=1</code> to force an attachment. The
+                            signed <code>access_url</code> comes from
+                            <code>/v1/fetch</code>.
+                        </p>
+                        <span class="code-label">Request</span>
+                        <div class="code-box">
+                            <button
+                                class="copy-btn"
+                                type="button"
+                                data-copy="curl -i &quot;http://localhost/dockeeper/public/v1/file?id=6&amp;token=&lt;signed-token&gt;&quot;"
+                            >
+                                Copy
+                            </button>
+                            <pre><code>curl -i "http://localhost/dockeeper/public/v1/file?id=6&amp;token=&lt;signed-token&gt;"</code></pre>
+                        </div>
+                        <span class="code-label">Response body (binary)</span>
+                        <div class="code-box">
+                            <button
+                                class="copy-btn"
+                                type="button"
+                                data-copy="HTTP/1.1 200 OK
+Content-Type: image/jpeg
+Content-Length: 41618
+Content-Disposition: inline; filename=&quot;csx-niti-logo-2.jpeg&quot;
+
+&lt;binary JPEG bytes&gt;"
+                            >
+                                Copy
+                            </button>
+                            <pre><code>HTTP/1.1 200 OK
+Content-Type: image/jpeg
+Content-Length: 41618
+Content-Disposition: inline; filename="csx-niti-logo-2.jpeg"
+
+&lt;binary JPEG bytes&gt;</code></pre>
                         </div>
                     </div>
                 </div>
@@ -811,41 +1080,83 @@ return [
                     yearEl.textContent = String(new Date().getFullYear());
                 }
 
-                document.querySelectorAll(".copy-btn").forEach(function (btn) {
-                    btn.addEventListener("click", function () {
-                        const text = btn.getAttribute("data-copy") || "";
-                        if (!text) return;
+                // Build every API example from the page the visitor is viewing.
+                // /dockeeper/index.html, /dockeeper/ and /dockeeper/public/ all
+                // resolve to the same http(s)://host/dockeeper app base.
+                const DEFAULT_BASE = "http://localhost/dockeeper";
 
-                        const onSuccess = function () {
-                            const original = btn.textContent;
-                            btn.textContent = "Copied";
-                            setTimeout(function () {
-                                btn.textContent = original;
-                            }, 1400);
-                        };
+                function appBaseUrl() {
+                    const url = new URL(window.location.href);
+                    let path = url.pathname
+                        .replace(/\/index\.(html?|php)$/i, "")
+                        .replace(/\/+$/, "");
+                    path = path.replace(/\/public$/i, "");
 
-                        if (
-                            navigator.clipboard &&
-                            navigator.clipboard.writeText
-                        ) {
-                            navigator.clipboard
-                                .writeText(text)
-                                .then(onSuccess)
-                                .catch(function () {});
-                        } else {
-                            const textarea = document.createElement("textarea");
-                            textarea.value = text;
-                            textarea.style.position = "fixed";
-                            textarea.style.opacity = "0";
-                            document.body.appendChild(textarea);
-                            textarea.select();
-                            try {
-                                document.execCommand("copy");
-                                onSuccess();
-                            } catch (e) {}
-                            document.body.removeChild(textarea);
+                    return url.origin + path;
+                }
+
+                const baseUrl = appBaseUrl();
+                const replaceBase = function (value) {
+                    return value.split(DEFAULT_BASE).join(baseUrl);
+                };
+
+                const baseLabel = document.getElementById("api-base-url");
+                if (baseLabel) {
+                    baseLabel.textContent = baseUrl;
+                }
+
+                document
+                    .querySelectorAll(".endpoint-path, .code-box code")
+                    .forEach(function (node) {
+                        const text = node.textContent || "";
+                        if (text.includes(DEFAULT_BASE)) {
+                            node.textContent = replaceBase(text);
                         }
                     });
+
+                document
+                    .querySelectorAll(".copy-btn[data-copy]")
+                    .forEach(function (btn) {
+                        const text = btn.getAttribute("data-copy") || "";
+                        if (text.includes(DEFAULT_BASE)) {
+                            btn.setAttribute("data-copy", replaceBase(text));
+                        }
+                    });
+
+                // Delegated handler also covers any copy button added later.
+                document.addEventListener("click", function (event) {
+                    const btn = event.target.closest(".copy-btn");
+                    if (!btn) return;
+
+                    const text = btn.getAttribute("data-copy") || "";
+                    if (!text) return;
+
+                    const onSuccess = function () {
+                        const original = btn.textContent;
+                        btn.textContent = "Copied";
+                        setTimeout(function () {
+                            btn.textContent = original;
+                        }, 1400);
+                    };
+
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard
+                            .writeText(text)
+                            .then(onSuccess)
+                            .catch(function () {});
+                    } else {
+                        const textarea = document.createElement("textarea");
+                        textarea.value = text;
+                        textarea.style.position = "fixed";
+                        textarea.style.opacity = "0";
+                        document.body.appendChild(textarea);
+                        textarea.select();
+                        try {
+                            document.execCommand("copy");
+                            onSuccess();
+                        } catch (e) {}
+                        document.body.removeChild(textarea);
+                    }
                 });
             })();
         </script>
